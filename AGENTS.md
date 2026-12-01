@@ -43,3 +43,4 @@ use the editor.
 - Product sales and visits snapshot price and commission at sale/booking time via database triggers; commission reports read only completed visits so later catalog edits never change history.
 - Recurring series are created by one invoker-rights RPC: a dry run reports each session's conflicts without saving, and confirmation inserts all sessions atomically so recurrences never create conflicts silently.
 - Animals belong to a tutor (client) in the same tenant and to one branch; appointments may reference an animal and a trigger rejects animals not owned by the visit's tutor in that branch, so history stays consistent.
+- Finance entries are branch-scoped and accounts tenant-scoped under the finance module; every change, including deletion, is audited and history is read through a scoped RPC so audit logs stay manager-only.

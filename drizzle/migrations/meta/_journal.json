@@ -92,6 +92,20 @@
       "when": 1796156136311,
       "tag": "0012_animals_and_tutors",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796156548952,
+      "tag": "0013_finance_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796156562359,
+      "tag": "0014_finance_history_display_name",
+      "breakpoints": true
     }
   ]
 }

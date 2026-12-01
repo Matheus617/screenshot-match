@@ -21,6 +21,7 @@ import {
   UserRound,
   CalendarDays,
   Package,
+  Wallet,
   PawPrint,
   Percent,
 } from "lucide-react";
@@ -111,6 +112,7 @@ export function WorkspaceShell({
       { module: "animals", to: "/animais" as const, label: "Animais", icon: PawPrint },
       { module: "products", to: "/produtos" as const, label: "Produtos", icon: Package },
       { module: "reports", to: "/comissoes" as const, label: "Comissões", icon: Percent },
+      { module: "finance", to: "/financeiro" as const, label: "Financeiro", icon: Wallet },
     ].filter((item) =>
       workspace.operationalAccess?.some((a) =>
         a.modules.some((m) => m.module === item.module && m.allowed),

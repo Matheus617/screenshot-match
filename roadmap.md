@@ -13,6 +13,7 @@
   - [x] Agendamentos recorrentes (semanal, quinzenal, mensal) com verificação prévia de conflitos, revisão de horários e resumo da série.
   - [x] Cadastro de animais e tutores (módulo contratável), histórico de atendimentos e agendamento pelo cadastro do animal.
 - [ ] Etapa 4: financeiro, prontuários, anamnese e documentos privados.
+  - [x] Financeiro: indicadores por período, lançamentos (baixa, edição, exclusão, busca, filtros, histórico), contas/clientes/fornecedores e exportação CSV.
 - [ ] Etapa 5: ajuda, onboarding, identidade individual e preparação das integrações futuras.
 
 A entrega inicial prioriza a primeira etapa; os módulos seguintes não devem ser apresentados como concluídos.

@@ -509,6 +509,125 @@ export type Database = {
           },
         ]
       }
+      financial_accounts: {
+        Row: {
+          contact: string
+          created_at: string
+          document: string
+          id: string
+          kind: string
+          name: string
+          notes: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact?: string
+          created_at?: string
+          document?: string
+          id?: string
+          kind?: string
+          name: string
+          notes?: string
+          tenant_id: string
+        }
+        Update: {
+          contact?: string
+          created_at?: string
+          document?: string
+          id?: string
+          kind?: string
+          name?: string
+          notes?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_accounts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      financial_entries: {
+        Row: {
+          account_id: string | null
+          amount: number
+          branch_id: string
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string
+          due_date: string
+          id: string
+          kind: string
+          paid_at: string | null
+          payment_method: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          amount: number
+          branch_id: string
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          due_date: string
+          id?: string
+          kind: string
+          paid_at?: string | null
+          payment_method?: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string | null
+          amount?: number
+          branch_id?: string
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          due_date?: string
+          id?: string
+          kind?: string
+          paid_at?: string | null
+          payment_method?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_entries_tenant_id_account_id_fkey"
+            columns: ["tenant_id", "account_id"]
+            isOneToOne: false
+            referencedRelation: "financial_accounts"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "financial_entries_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "financial_entries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invitations: {
         Row: {
           created_at: string
@@ -1053,6 +1172,15 @@ export type Database = {
       create_professional: {
         Args: { record: Json; schedules: Json; t: string }
         Returns: string
+      }
+      finance_history: {
+        Args: { e: string; t: string }
+        Returns: {
+          action: string
+          actor_name: string
+          changes: Json
+          created_at: string
+        }[]
       }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_tenant_manager: { Args: { t: string }; Returns: boolean }

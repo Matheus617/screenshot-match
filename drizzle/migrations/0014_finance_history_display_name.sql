@@ -1,0 +1,6 @@
+CREATE OR REPLACE FUNCTION public.finance_history(t uuid, e uuid) RETURNS TABLE(action text, created_at timestamptz, actor_name text, changes jsonb) LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
+DECLARE b uuid; BEGIN
+SELECT coalesce((SELECT l.changes->'after'->>'branch_id' FROM public.audit_logs l WHERE l.tenant_id=t AND l.entity='financial_entries' AND l.record_id=e::text AND jsonb_typeof(l.changes->'after')='object' ORDER BY l.created_at DESC LIMIT 1),(SELECT l.changes->'before'->>'branch_id' FROM public.audit_logs l WHERE l.tenant_id=t AND l.entity='financial_entries' AND l.record_id=e::text ORDER BY l.created_at DESC LIMIT 1))::uuid INTO b;
+IF b IS NULL OR NOT public.can_access(t,'finance','read',b) THEN RETURN; END IF;
+RETURN QUERY SELECT l.action, l.created_at, coalesce(p.display_name,''), l.changes FROM public.audit_logs l LEFT JOIN public.profiles p ON p.id=l.actor_id WHERE l.tenant_id=t AND l.entity='financial_entries' AND l.record_id=e::text ORDER BY l.created_at DESC LIMIT 100;
+END $$;
