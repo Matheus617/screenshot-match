@@ -81,6 +81,29 @@ describe("Invitation return address regression", () => {
     expect(fixtures.insert).not.toHaveBeenCalled();
   });
 
+  it("Sends an owner invitation from this project's editor when the proxy rewrites Origin", async () => {
+    fixtures.request = new Request("http://localhost:8080/_serverFn/test", {
+      headers: { origin: "http://localhost:8080" },
+    });
+    const result = await sendInvitation({ data: {
+      ...invitation,
+      origin: "https://1a0cea30-8a95-46c6-99d9-838801983e53.lovableproject.com",
+    } });
+    expect(result.emailSent).toBe(true);
+    expect(result.url.startsWith(`${publicOrigin}/invite?token=`)).toBe(true);
+    expect(fixtures.invite).toHaveBeenCalledWith(invitation.email, { redirectTo: result.url });
+  });
+
+  it("Rejects another project's editor origin even behind the proxy", async () => {
+    fixtures.request = new Request("http://localhost:8080/_serverFn/test", {
+      headers: { origin: "http://localhost:8080" },
+    });
+    await expect(sendInvitation({ data: {
+      ...invitation, origin: "https://another-project.lovableproject.com",
+    } })).rejects.toThrow("Origem do convite inválida.");
+    expect(fixtures.insert).not.toHaveBeenCalled();
+  });
+
   it("Uses the direct request origin when no browser Origin header is present", async () => {
     fixtures.request = new Request("http://localhost:8080/_serverFn/test");
     const result = await sendInvitation({ data: { ...invitation, origin: "http://localhost:8080" } });

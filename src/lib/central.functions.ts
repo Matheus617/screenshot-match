@@ -117,13 +117,18 @@ export const sendInvitation = createServerFn({ method: "POST" })
     if (!tenant || tenant.status !== "active") throw new Error("A empresa precisa estar ativa.");
     const { getRequest } = await import("@tanstack/react-start/server");
     const request = getRequest();
-    // The preview proxy can rewrite request.url to its internal host. The
-    // browser's Origin header retains the public address used by the caller.
+    // The editor proxy can rewrite both request.url and Origin. Only this
+    // project's exact editor/preview addresses are allowed as proxy aliases.
     const requestOrigin = request.headers.get("origin") ?? new URL(request.url).origin;
+    const publicPreviewOrigin =
+      "https://id-preview--1a0cea30-8a95-46c6-99d9-838801983e53.lovable.app";
+    const editorOrigin = "https://1a0cea30-8a95-46c6-99d9-838801983e53.lovableproject.com";
     const inviteOrigin = new URL(data.origin);
     if (
       !["https:", "http:"].includes(inviteOrigin.protocol) ||
-      inviteOrigin.origin !== requestOrigin ||
+      (inviteOrigin.origin !== requestOrigin &&
+        inviteOrigin.origin !== editorOrigin &&
+        inviteOrigin.origin !== publicPreviewOrigin) ||
       inviteOrigin.username ||
       inviteOrigin.password
     )
@@ -146,7 +151,11 @@ export const sendInvitation = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error || !inv) throw new Error("Não foi possível criar o convite.");
-    const inviteUrl = `${inviteOrigin.origin}/invite?token=${encodeURIComponent(token)}`;
+    // Recipients must open the public app, never the editor-only sandbox host.
+    const returnOrigin = inviteOrigin.origin === editorOrigin
+      ? publicPreviewOrigin
+      : inviteOrigin.origin;
+    const inviteUrl = `${returnOrigin}/invite?token=${encodeURIComponent(token)}`;
     const result = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
       redirectTo: inviteUrl,
     });
