@@ -1,0 +1,2 @@
+CREATE FUNCTION public.create_professional(t uuid,record jsonb,schedules jsonb) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT public.save_professional(t,NULL,record,schedules) $$;
+REVOKE ALL ON FUNCTION public.create_professional(uuid,jsonb,jsonb) FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.create_professional(uuid,jsonb,jsonb) TO authenticated,service_role;

@@ -25,6 +25,34 @@ async function company(email: string) {
   return { user, tenant };
 }
 describe("Uma empresa não consegue acessar dados de outra", () => {
+  it("A proprietária não consegue ler unidades, profissionais e serviços de outra empresa", async () => {
+    const a = await company("catalog-ana@test.dev");
+    const b = await company("catalog-bruna@test.dev");
+    await db.query(
+      "insert into tenant_modules(tenant_id,module_key) select $1,key from modules where key in ('branches','professionals','services')",
+      [a.tenant],
+    );
+    const branches = await db.query<{ id: string }>(
+      "insert into branches(tenant_id,name) values($1,'Unidade Bruna') returning id",
+      [b.tenant],
+    );
+    const branch = branches.rows[0]?.id;
+    if (!branch) throw new Error("Missing branch");
+    await db.query(
+      "insert into professionals(tenant_id,branch_id,name) values($1,$2,'Profissional Bruna')",
+      [b.tenant, branch],
+    );
+    await db.query(
+      "insert into services(tenant_id,branch_id,name,duration_minutes) values($1,$2,'Serviço Bruna',45)",
+      [b.tenant, branch],
+    );
+    for (const table of ["branches", "professionals", "services"]) {
+      const result = await asUser(db, a.user, (tx) =>
+        tx.query(`select * from ${table} where tenant_id=$1`, [b.tenant]),
+      );
+      expect(result.rows).toEqual([]);
+    }
+  });
   it("O proprietário não consegue consultar diretamente um cliente de outra empresa", async () => {
     const a = await company("ana-isolation@test.dev");
     const b = await company("bruno-isolation@test.dev");

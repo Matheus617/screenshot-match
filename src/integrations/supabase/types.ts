@@ -62,8 +62,12 @@ export type Database = {
           address: string
           created_at: string
           id: string
+          identifier: string
           name: string
+          notes: string
+          opening_hours: string
           phone: string
+          responsible_name: string
           tenant_id: string
         }
         ComputedFields: never
@@ -72,8 +76,12 @@ export type Database = {
           address?: string
           created_at?: string
           id?: string
+          identifier?: string
           name: string
+          notes?: string
+          opening_hours?: string
           phone?: string
+          responsible_name?: string
           tenant_id: string
         }
         Update: {
@@ -81,8 +89,12 @@ export type Database = {
           address?: string
           created_at?: string
           id?: string
+          identifier?: string
           name?: string
+          notes?: string
+          opening_hours?: string
           phone?: string
+          responsible_name?: string
           tenant_id?: string
         }
         Relationships: [
@@ -217,6 +229,113 @@ export type Database = {
         }
         Relationships: []
       }
+      professional_schedules: {
+        Row: {
+          branch_id: string
+          ends_at: string
+          id: string
+          professional_id: string
+          starts_at: string
+          tenant_id: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          ends_at: string
+          id?: string
+          professional_id: string
+          starts_at: string
+          tenant_id: string
+          weekday: number
+        }
+        Update: {
+          branch_id?: string
+          ends_at?: string
+          id?: string
+          professional_id?: string
+          starts_at?: string
+          tenant_id?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_schedules_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "professional_schedules_tenant_id_professional_id_fkey"
+            columns: ["tenant_id", "professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
+      professionals: {
+        Row: {
+          active: boolean
+          average_minutes: number
+          branch_id: string
+          created_at: string
+          default_room: string
+          email: string
+          id: string
+          name: string
+          notes: string
+          phone: string
+          specialty: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          average_minutes?: number
+          branch_id: string
+          created_at?: string
+          default_room?: string
+          email?: string
+          id?: string
+          name: string
+          notes?: string
+          phone?: string
+          specialty?: string
+          tenant_id: string
+        }
+        Update: {
+          active?: boolean
+          average_minutes?: number
+          branch_id?: string
+          created_at?: string
+          default_room?: string
+          email?: string
+          id?: string
+          name?: string
+          notes?: string
+          phone?: string
+          specialty?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professionals_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "professionals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -238,6 +357,64 @@ export type Database = {
           id?: string
         }
         Relationships: []
+      }
+      services: {
+        Row: {
+          active: boolean
+          branch_id: string
+          commission_percent: number
+          created_at: string
+          description: string
+          duration_minutes: number
+          id: string
+          name: string
+          price: number
+          specialty: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          branch_id: string
+          commission_percent?: number
+          created_at?: string
+          description?: string
+          duration_minutes: number
+          id?: string
+          name: string
+          price?: number
+          specialty?: string
+          tenant_id: string
+        }
+        Update: {
+          active?: boolean
+          branch_id?: string
+          commission_percent?: number
+          created_at?: string
+          description?: string
+          duration_minutes?: number
+          id?: string
+          name?: string
+          price?: number
+          specialty?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "services_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tenant_modules: {
         Row: {
@@ -473,10 +650,22 @@ export type Database = {
         Args: { t: string; u: string }
         Returns: boolean
       }
+      create_professional: {
+        Args: { record: Json; schedules: Json; t: string }
+        Returns: string
+      }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_tenant_manager: { Args: { t: string }; Returns: boolean }
       is_tenant_member: { Args: { t: string }; Returns: boolean }
+      professional_access: {
+        Args: { a: string; p: string; t: string }
+        Returns: boolean
+      }
       record_session_access: { Args: { event?: string }; Returns: undefined }
+      save_professional: {
+        Args: { p: string; record: Json; schedules: Json; t: string }
+        Returns: string
+      }
       save_team_member: {
         Args: {
           new_active: boolean

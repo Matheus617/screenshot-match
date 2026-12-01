@@ -38,3 +38,4 @@ use the editor.
 - Team changes use an atomic tenant-validated database RPC and a tenant-keyed Query cache; protected owner/self memberships cannot be reassigned through team editing.
 - Read team contact details only through the manager-scoped directory RPC; never expose authentication records to the browser.
 - Deduplicate access audit events by verified JWT session ID (or user and verified issuance time when absent) in PostgreSQL; workspace entry records login and explicit sign-out records logout without persisting credentials.
+- Operational catalogs use tenant-keyed queries and branch-scoped RLS; professional schedules are replaced atomically after validating every affected unit to prevent partial or cross-tenant changes.

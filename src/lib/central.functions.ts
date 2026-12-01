@@ -60,7 +60,33 @@ export const getWorkspace = createServerFn({ method: "POST" })
         };
       }),
     );
+    const operationalAccess = await Promise.all(
+      (memberships.data ?? []).map(async (member) => {
+        const branches = await context.supabase
+          .from("branches")
+          .select("id")
+          .eq("tenant_id", member.tenant_id);
+        const modules = await Promise.all(
+          ["branches", "professionals", "services"].map(async (module) => {
+            const scopes = [null, ...(branches.data ?? []).map((b) => b.id)];
+            const reads = await Promise.all(
+              scopes.map((b) =>
+                context.supabase.rpc("can_access", {
+                  t: member.tenant_id,
+                  m: module,
+                  a: "read",
+                  ...(b ? { b } : {}),
+                }),
+              ),
+            );
+            return { module, allowed: reads.some((r) => r.data === true) };
+          }),
+        );
+        return { tenantId: member.tenant_id, modules };
+      }),
+    );
     return {
+      operationalAccess,
       isAdmin: global.data === true,
       profile: profile.data,
       memberships: memberships.data ?? [],

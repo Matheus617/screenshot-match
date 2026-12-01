@@ -17,6 +17,8 @@ import {
   ShieldCheck,
   ChevronsLeft,
   ArrowUpRight,
+  Scissors,
+  UserRound,
 } from "lucide-react";
 import { getWorkspace, getPlatform, saveTheme } from "@/lib/central.functions";
 import { recordLogout } from "@/lib/team.functions";
@@ -92,6 +94,20 @@ export function WorkspaceShell({
     ...(workspace.clientAccess.some((a) => a.allowed)
       ? [{ to: "/clientes" as const, label: "Clientes", icon: Users }]
       : []),
+    ...[
+      { module: "branches", to: "/unidades" as const, label: "Unidades", icon: Building2 },
+      {
+        module: "professionals",
+        to: "/profissionais" as const,
+        label: "Profissionais",
+        icon: UserRound,
+      },
+      { module: "services", to: "/servicos" as const, label: "Serviços", icon: Scissors },
+    ].filter((item) =>
+      workspace.operationalAccess?.some((a) =>
+        a.modules.some((m) => m.module === item.module && m.allowed),
+      ),
+    ),
   ];
   return (
     <div>
