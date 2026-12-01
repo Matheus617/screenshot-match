@@ -1,0 +1,10 @@
+REVOKE ALL ON FUNCTION public.is_super_admin(),public.is_tenant_member(uuid),public.is_tenant_manager(uuid),public.can_access(uuid,text,text,uuid),public.accept_invitation(text),public.create_profile(),public.audit_change() FROM anon;
+REVOKE ALL ON FUNCTION public.create_profile(),public.audit_change() FROM authenticated;
+REVOKE ALL ON public.user_roles FROM anon;
+REVOKE ALL ON public.invitations FROM anon;
+REVOKE ALL ON public.audit_logs FROM anon;
+CREATE INDEX invitations_tenant ON public.invitations(tenant_id);
+CREATE INDEX permissions_module ON public.user_permissions(module_key);
+CREATE INDEX permissions_branch ON public.user_permissions(tenant_id,branch_id);
+CREATE INDEX tenant_modules_key ON public.tenant_modules(module_key);
+CREATE INDEX audit_actor ON public.audit_logs(actor_id);

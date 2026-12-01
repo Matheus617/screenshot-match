@@ -1,0 +1,196 @@
+// @vitest-environment node
+import { beforeAll, afterAll, describe, it, expect } from "vitest";
+import type { PGlite } from "@electric-sql/pglite";
+import { testDb, createUser, asUser } from "./db";
+let db: PGlite;
+beforeAll(async () => {
+  db = await testDb();
+}, 30_000);
+afterAll(async () => {
+  await db?.close();
+});
+async function company(email: string) {
+  const user = await createUser(db, email);
+  const result = await db.query<{ id: string }>(
+    "insert into tenants(name,responsible_name,email) values('Empresa de teste','Responsável',$1) returning id",
+    [email],
+  );
+  const tenant = result.rows[0]?.id;
+  if (!tenant) throw new Error("No tenant");
+  await db.query("insert into tenant_users(tenant_id,user_id,role) values($1,$2,'owner')", [
+    tenant,
+    user,
+  ]);
+  await db.query("insert into tenant_modules(tenant_id,module_key) values($1,'clients')", [tenant]);
+  return { user, tenant };
+}
+describe("Uma empresa não consegue acessar dados de outra", () => {
+  it("O proprietário não consegue consultar diretamente um cliente de outra empresa", async () => {
+    const a = await company("ana-isolation@test.dev");
+    const b = await company("bruno-isolation@test.dev");
+    const result = await db.query<{ id: string }>(
+      "insert into clients(tenant_id,name,phone) values($1,'Cliente Bruno','11999999999') returning id",
+      [b.tenant],
+    );
+    const read = await asUser(db, a.user, (tx) =>
+      tx.query("select * from clients where id=$1", [result.rows[0]?.id]),
+    );
+    expect(read.rows).toEqual([]);
+  });
+  it("O proprietário não consegue criar um cliente em outra empresa", async () => {
+    const a = await company("ana-write@test.dev");
+    const b = await company("bruno-write@test.dev");
+    await expect(
+      asUser(db, a.user, (tx) =>
+        tx.query("insert into clients(tenant_id,name,phone) values($1,'Cliente','11999999999')", [
+          b.tenant,
+        ]),
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+  it("O proprietário consegue cadastrar e consultar os clientes da sua própria empresa", async () => {
+    const a = await company("ana-own@test.dev");
+    await asUser(db, a.user, (tx) =>
+      tx.query(
+        "insert into clients(tenant_id,name,phone) values($1,'Cliente próprio','11999999998')",
+        [a.tenant],
+      ),
+    );
+    const result = await asUser(db, a.user, (tx) =>
+      tx.query<{ name: string }>("select name from clients where tenant_id=$1", [a.tenant]),
+    );
+    expect(result.rows[0]?.name).toBe("Cliente próprio");
+  });
+});
+describe("Módulos não contratados são bloqueados também no servidor", () => {
+  it("O proprietário não consegue ler clientes quando o módulo não está contratado", async () => {
+    const a = await company("disabled@test.dev");
+    await db.query("update tenant_modules set enabled=false where tenant_id=$1", [a.tenant]);
+    const result = await asUser(db, a.user, (tx) =>
+      tx.query<{ allowed: boolean }>("select can_access($1,'clients','read') as allowed", [
+        a.tenant,
+      ]),
+    );
+    expect(result.rows[0]?.allowed).toBe(false);
+  });
+  it("O proprietário não consegue ativar seus próprios módulos", async () => {
+    const a = await company("activation@test.dev");
+    const result = await asUser(db, a.user, (tx) =>
+      tx.query("update tenant_modules set enabled=false where tenant_id=$1 returning *", [
+        a.tenant,
+      ]),
+    );
+    expect(result.rows).toEqual([]);
+  });
+  it("O proprietário de uma empresa suspensa não consegue acessar clientes", async () => {
+    const a = await company("suspended@test.dev");
+    await db.query("update tenants set status='suspended' where id=$1", [a.tenant]);
+    const result = await asUser(db, a.user, (tx) =>
+      tx.query<{ allowed: boolean }>("select can_access($1,'clients','read') as allowed", [
+        a.tenant,
+      ]),
+    );
+    expect(result.rows[0]?.allowed).toBe(false);
+  });
+});
+describe("Usuários só conseguem acessar os módulos autorizados", () => {
+  it("O financeiro não consegue consultar clientes sem autorização individual", async () => {
+    const a = await company("finance-owner@test.dev");
+    const user = await createUser(db, "finance-person@test.dev");
+    await db.query("insert into tenant_users(tenant_id,user_id,role) values($1,$2,'finance')", [
+      a.tenant,
+      user,
+    ]);
+    const result = await asUser(db, user, (tx) =>
+      tx.query<{ allowed: boolean }>("select can_access($1,'clients','read') as allowed", [
+        a.tenant,
+      ]),
+    );
+    expect(result.rows[0]?.allowed).toBe(false);
+  });
+  it("O proprietário não recebe acesso clínico automático mesmo com o módulo contratado", async () => {
+    const a = await company("clinical@test.dev");
+    await db.query("insert into tenant_modules(tenant_id,module_key) values($1,'clinical')", [
+      a.tenant,
+    ]);
+    const result = await asUser(db, a.user, (tx) =>
+      tx.query<{ allowed: boolean }>("select can_access($1,'clinical','read') as allowed", [
+        a.tenant,
+      ]),
+    );
+    expect(result.rows[0]?.allowed).toBe(false);
+  });
+});
+describe("O painel global não permite acesso indevido por usuários de empresas", () => {
+  it("O proprietário não consegue se promover a administrador global", async () => {
+    const a = await company("escalation@test.dev");
+    await expect(
+      asUser(db, a.user, (tx) =>
+        tx.query("insert into user_roles(user_id,role) values($1,'super_admin')", [a.user]),
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+  it("Metadados editáveis não concedem acesso global ao proprietário", async () => {
+    const a = await company("metadata@test.dev");
+    await db.query(
+      "update auth.users set raw_user_meta_data='{" + '"role":"super_admin"' + "}' where id=$1",
+      [a.user],
+    );
+    const result = await asUser(db, a.user, (tx) =>
+      tx.query<{ allowed: boolean }>("select is_super_admin() as allowed"),
+    );
+    expect(result.rows[0]?.allowed).toBe(false);
+  });
+});
+describe("O cadastro por convite vincula corretamente o usuário à empresa", () => {
+  it("O convidado é vinculado à empresa definida no convite e não escolhe outra", async () => {
+    const a = await company("invite-owner@test.dev");
+    const user = await createUser(db, "invite-person@test.dev");
+    await db.query("update auth.users set email_confirmed_at=now() where id=$1", [user]);
+    await db.query(
+      "insert into invitations(tenant_id,email,role,token_hash,invited_by) values($1,'invite-person@test.dev','receptionist',encode(extensions.digest('secure-token','sha256'),'hex'),$2)",
+      [a.tenant, a.user],
+    );
+    await asUser(db, user, (tx) => tx.query("select accept_invitation('secure-token')"));
+    const result = await db.query<{ tenant_id: string }>(
+      "select tenant_id from tenant_users where user_id=$1",
+      [user],
+    );
+    expect(result.rows[0]?.tenant_id).toBe(a.tenant);
+  });
+  it("Um convite expirado não permite vincular uma pessoa à empresa", async () => {
+    const a = await company("expired-owner@test.dev");
+    const user = await createUser(db, "expired-person@test.dev");
+    await db.query("update auth.users set email_confirmed_at=now() where id=$1", [user]);
+    await db.query(
+      "insert into invitations(tenant_id,email,role,token_hash,invited_by,expires_at) values($1,'expired-person@test.dev','receptionist',encode(extensions.digest('expired-token','sha256'),'hex'),$2,now()-interval '1 day')",
+      [a.tenant, a.user],
+    );
+    await expect(
+      asUser(db, user, (tx) => tx.query("select accept_invitation('expired-token')")),
+    ).rejects.toThrow(/Convite inválido/);
+  });
+});
+describe("As alterações importantes são registradas na auditoria", () => {
+  it("O cadastro de um cliente registra a empresa e o responsável pela operação", async () => {
+    const a = await company("audit-owner@test.dev");
+    await asUser(db, a.user, (tx) =>
+      tx.query(
+        "insert into clients(tenant_id,name,phone) values($1,'Cliente auditado','11999999997')",
+        [a.tenant],
+      ),
+    );
+    const result = await db.query<{ actor_id: string; action: string }>(
+      "select actor_id,action from audit_logs where tenant_id=$1 and entity='clients'",
+      [a.tenant],
+    );
+    expect(result.rows[0]).toMatchObject({ actor_id: a.user, action: "INSERT" });
+  });
+  it("O proprietário não consegue alterar registros de auditoria", async () => {
+    const a = await company("audit-tamper@test.dev");
+    const result = await asUser(db, a.user, (tx) =>
+      tx.query("update audit_logs set action='false' where tenant_id=$1 returning id", [a.tenant]),
+    );
+    expect(result.rows).toEqual([]);
+  });
+});
