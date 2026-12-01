@@ -28,6 +28,7 @@ import { Empty } from "./platform";
 import { AppointmentEditor } from "./appointment-editor";
 import { BranchHoursEditor } from "./branch-hours-editor";
 import { VisitProducts } from "./visit-products";
+import { SeriesSummary } from "./series-summary";
 import { agendaOptions, type AgendaData, type Appointment } from "@/lib/agenda-options";
 import {
   agendaRange,
@@ -609,6 +610,9 @@ function VisitDetails({
           <span>{statusLabels[visit.status as keyof typeof statusLabels]}</span>
           {visit.notes && (
             <p className="whitespace-pre-wrap break-words border-t pt-3">{visit.notes}</p>
+          )}
+          {visit.series_id && (
+            <SeriesSummary tenant={tenant} seriesId={visit.series_id} index={visit.series_index} />
           )}
           <VisitProducts
             tenant={tenant}

@@ -12,12 +12,16 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { saveAppointment } from "@/lib/agenda.functions";
+import { planRecurrence, saveAppointment } from "@/lib/agenda.functions";
 import {
   appointmentSchema,
   appointmentStatuses,
   statusLabels,
   endTime,
+  recurrenceDates,
+  recurrenceFrequencies,
+  recurrenceLabels,
+  type RecurrenceFrequency,
 } from "@/lib/agenda.schemas";
 import { money } from "@/lib/central.schemas";
 import type { AgendaData, Appointment } from "@/lib/agenda-options";
@@ -50,6 +54,16 @@ export function AppointmentEditor({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveAppointment);
+  const recur = useServerFn(planRecurrence);
+  const [frequency, setFrequency] = useState<RecurrenceFrequency | "single">("single");
+  const [sessions, setSessions] = useState(4);
+  const [plan, setPlan] = useState<{
+    key: string;
+    rows: { starts_at: string; ok: boolean; reason: string }[];
+  } | null>(null);
+  const recurring = !visit && data.recurrence && frequency !== "single";
+  const planKey = [client, professional, service, day, time, room, frequency, sessions].join("|");
+  const currentPlan = plan?.key === planKey ? plan.rows : null;
   const qc = useQueryClient();
   const selectedService = resources.services.find((s) => s.id === service);
   const unchanged =
@@ -73,6 +87,32 @@ export function AppointmentEditor({
     setBusy(true);
     setError("");
     try {
+      if (recurring) {
+        const starts = currentPlan
+          ? currentPlan.map((r) => `${r.starts_at.slice(0, 16)}:00`)
+          : recurrenceDates(`${day}T${time}:00`, frequency, sessions);
+        const confirm = !!currentPlan && currentPlan.every((r) => r.ok);
+        const base = {
+          tenant_id: tenant,
+          branch_id: branch.id,
+          client_id: client,
+          professional_id: professional,
+          service_id: service,
+          room,
+          notes,
+          frequency,
+          starts,
+        };
+        if (!confirm) {
+          const checked = await recur({ data: { ...base, dry_run: true } });
+          setPlan({ key: planKey, rows: checked.results });
+          return;
+        }
+        await recur({ data: { ...base, dry_run: false } });
+        await qc.invalidateQueries({ queryKey: ["agenda", tenant] });
+        done();
+        return;
+      }
       await save({
         data: appointmentSchema.parse({
           ...(visit ? { id: visit.id } : {}),
@@ -279,6 +319,88 @@ export function AppointmentEditor({
               {selectedService?.name ?? visit?.service_name ?? "—"} · {money(price)}
             </div>
           </section>
+          {!visit && data.recurrence && (
+            <section className="grid gap-3 border-t pt-4" aria-label="Recorrência">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="form-label">
+                  Recorrência
+                  <select
+                    aria-label="Recorrência"
+                    className="form-select"
+                    value={frequency}
+                    onChange={(e) => {
+                      const f = recurrenceFrequencies.find((x) => x === e.target.value);
+                      setFrequency(f ?? "single");
+                    }}
+                  >
+                    {(["single", ...recurrenceFrequencies] as const).map((f) => (
+                      <option key={f} value={f}>
+                        {recurrenceLabels[f]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {recurring && (
+                  <label className="form-label">
+                    Sessões adquiridas
+                    <Input
+                      aria-label="Sessões adquiridas"
+                      type="number"
+                      min={2}
+                      max={52}
+                      value={sessions}
+                      onChange={(e) =>
+                        setSessions(Math.min(52, Math.max(2, Number(e.target.value) || 2)))
+                      }
+                    />
+                  </label>
+                )}
+              </div>
+              {recurring && currentPlan && (
+                <div className="grid gap-2 text-sm">
+                  <p className={currentPlan.every((r) => r.ok) ? "text-success" : "text-warning"}>
+                    {currentPlan.every((r) => r.ok)
+                      ? `Todas as ${currentPlan.length} sessões estão disponíveis.`
+                      : `${currentPlan.filter((r) => !r.ok).length} sessão(ões) com conflito. Ajuste a data ou o horário e verifique novamente.`}
+                  </p>
+                  <ol className="grid gap-2">
+                    {currentPlan.map((r, i) => (
+                      <li
+                        key={i}
+                        className="grid grid-cols-[2rem_minmax(0,1fr)] sm:grid-cols-[2rem_12rem_minmax(0,1fr)] items-center gap-2"
+                      >
+                        <span className="text-muted-foreground">{i + 1}.</span>
+                        <Input
+                          aria-label={`Sessão ${i + 1}`}
+                          type="datetime-local"
+                          value={r.starts_at.slice(0, 16)}
+                          onChange={(e) =>
+                            setPlan({
+                              key: planKey,
+                              rows: currentPlan.map((x, j) =>
+                                j === i
+                                  ? {
+                                      starts_at: e.target.value,
+                                      ok: false,
+                                      reason: "Verifique novamente",
+                                    }
+                                  : x,
+                              ),
+                            })
+                          }
+                        />
+                        <span
+                          className={`col-start-2 sm:col-start-auto ${r.ok ? "text-success" : "text-destructive"}`}
+                        >
+                          {r.ok ? "Disponível" : r.reason}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </section>
+          )}
           {error && (
             <div
               role="alert"
@@ -292,7 +414,13 @@ export function AppointmentEditor({
               Cancelar
             </Button>
             <Button disabled={busy || !branch?.write}>
-              {busy ? "Salvando…" : "Salvar visita"}
+              {busy
+                ? "Salvando…"
+                : recurring
+                  ? currentPlan?.every((r) => r.ok)
+                    ? `Criar ${currentPlan.length} sessões`
+                    : "Verificar horários"
+                  : "Salvar visita"}
             </Button>
           </div>
         </form>

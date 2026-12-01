@@ -101,3 +101,39 @@ export function endTime(starts_at: string, minutes: number) {
   const d = new Date(starts_at);
   return Number.isNaN(d.getTime()) ? "—" : format(new Date(d.getTime() + minutes * 60000), "HH:mm");
 }
+export const recurrenceFrequencies = ["weekly", "biweekly", "monthly"] as const;
+export type RecurrenceFrequency = (typeof recurrenceFrequencies)[number];
+export const recurrenceLabels: Record<RecurrenceFrequency | "single", string> = {
+  single: "Sessão única",
+  weekly: "Semanal",
+  biweekly: "Quinzenal",
+  monthly: "Mensal",
+};
+/** Session start times (local "YYYY-MM-DDTHH:mm:00"). Monthly keeps the day, clamped to month end. */
+export function recurrenceDates(first: string, frequency: RecurrenceFrequency, sessions: number) {
+  const [d = "", t = "00:00:00"] = first.split("T");
+  const [y = 2000, m = 1, day = 1] = d.split("-").map(Number);
+  return Array.from({ length: sessions }, (_, i) => {
+    let date: Date;
+    if (frequency === "monthly") {
+      const last = new Date(Date.UTC(y, m - 1 + i + 1, 0)).getUTCDate();
+      date = new Date(Date.UTC(y, m - 1 + i, Math.min(day, last)));
+    } else date = new Date(Date.UTC(y, m - 1, day + i * (frequency === "weekly" ? 7 : 14)));
+    return `${date.toISOString().slice(0, 10)}T${t}`;
+  });
+}
+export const recurrenceSchema = z.object({
+  tenant_id: z.uuid(),
+  branch_id: z.uuid(),
+  client_id: z.uuid(),
+  professional_id: z.uuid(),
+  service_id: z.uuid(),
+  room: z.string().trim().max(100),
+  notes: z.string().trim().max(5000),
+  frequency: z.enum(recurrenceFrequencies),
+  starts: z
+    .array(z.iso.datetime({ local: true }))
+    .min(2)
+    .max(52),
+  dry_run: z.boolean(),
+});

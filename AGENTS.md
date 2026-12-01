@@ -41,3 +41,4 @@ use the editor.
 - Operational catalogs use tenant-keyed queries and branch-scoped RLS; professional schedules are replaced atomically after validating every affected unit to prevent partial or cross-tenant changes.
 - Appointments store unit-local wall times and service snapshots; database triggers calculate duration and validate availability, while exclusion constraints prevent concurrent professional/room overlaps. Agenda resources expose only scoped scheduling fields, never broadened catalog access.
 - Product sales and visits snapshot price and commission at sale/booking time via database triggers; commission reports read only completed visits so later catalog edits never change history.
+- Recurring series are created by one invoker-rights RPC: a dry run reports each session's conflicts without saving, and confirmation inserts all sessions atomically so recurrences never create conflicts silently.

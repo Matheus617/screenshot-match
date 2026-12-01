@@ -82,6 +82,52 @@ export type Database = {
           },
         ]
       }
+      appointment_series: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          frequency: string
+          id: string
+          sessions: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          frequency: string
+          id?: string
+          sessions: number
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          frequency?: string
+          id?: string
+          sessions?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_series_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "appointment_series_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           branch_id: string
@@ -97,6 +143,8 @@ export type Database = {
           professional_id: string
           professional_name: string
           room: string
+          series_id: string | null
+          series_index: number | null
           service_id: string
           service_name: string
           starts_at: string
@@ -119,6 +167,8 @@ export type Database = {
           professional_id: string
           professional_name?: string
           room?: string
+          series_id?: string | null
+          series_index?: number | null
           service_id: string
           service_name?: string
           starts_at: string
@@ -140,6 +190,8 @@ export type Database = {
           professional_id?: string
           professional_name?: string
           room?: string
+          series_id?: string | null
+          series_index?: number | null
           service_id?: string
           service_name?: string
           starts_at?: string
@@ -148,6 +200,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "appointments_series_fk"
+            columns: ["tenant_id", "series_id"]
+            isOneToOne: false
+            referencedRelation: "appointment_series"
+            referencedColumns: ["tenant_id", "id"]
+          },
           {
             foreignKeyName: "appointments_tenant_id_branch_id_fkey"
             columns: ["tenant_id", "branch_id"]
@@ -949,6 +1008,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      schedule_recurrence: {
+        Args: {
+          base: Json
+          dry_run: boolean
+          frequency: string
+          starts: string[]
+          t: string
+        }
+        Returns: Json
+      }
+      series_summary: { Args: { s: string; t: string }; Returns: Json }
       team_directory: {
         Args: { t: string }
         Returns: {

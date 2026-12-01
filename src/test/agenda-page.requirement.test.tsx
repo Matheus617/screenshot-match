@@ -14,6 +14,7 @@ const tenant = "00000000-0000-4000-8000-000000000001",
   professional = "00000000-0000-4000-8000-000000000004",
   service = "00000000-0000-4000-8000-000000000005";
 const data: AgendaData = {
+  recurrence: false,
   branches: [
     { id: branch, name: "Centro", active: true, read: true, write: true, manageHours: true },
   ],

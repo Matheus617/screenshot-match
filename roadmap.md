@@ -10,7 +10,7 @@
   - [x] Exportações em CSV de clientes, agenda (período exibido), unidades, profissionais e serviços, respeitando os filtros e o acesso de cada pessoa.
 - [ ] Etapa 3: produtos, comissões, recorrência e animais.
   - [x] Produtos por unidade, venda de produtos na visita e comissões por profissional (serviços + produtos de visitas concluídas).
-  - [ ] Agendamentos recorrentes.
+  - [x] Agendamentos recorrentes (semanal, quinzenal, mensal) com verificação prévia de conflitos, revisão de horários e resumo da série.
   - [ ] Cadastro de animais e tutores.
 - [ ] Etapa 4: financeiro, prontuários, anamnese e documentos privados.
 - [ ] Etapa 5: ajuda, onboarding, identidade individual e preparação das integrações futuras.

@@ -7,6 +7,7 @@ import {
   appointmentStatuses,
   hoursSchema,
   resourceSchema,
+  recurrenceSchema,
 } from "./agenda.schemas";
 
 export const getAgenda = createServerFn({ method: "POST" })
@@ -41,6 +42,7 @@ export const getAgenda = createServerFn({ method: "POST" })
       : (branches.find((b) => b.active) ?? branches[0]);
     if (!branch)
       return {
+        recurrence: false,
         branches,
         branch: null,
         appointments: [],
@@ -92,7 +94,14 @@ export const getAgenda = createServerFn({ method: "POST" })
       length = next.data?.length ?? 0;
       appointments.push(...(next.data ?? []));
     }
+    const recurrence = await sb
+      .from("tenant_modules")
+      .select("enabled")
+      .eq("tenant_id", data.tenant_id)
+      .eq("module_key", "recurrence")
+      .maybeSingle();
     return {
+      recurrence: recurrence.data?.enabled === true,
       branches,
       branch,
       appointments,
@@ -158,4 +167,68 @@ export const saveBranchHours = createServerFn({ method: "POST" })
     });
     if (result.error) throw new Error("Não foi possível salvar o funcionamento da unidade.");
     return { ok: true };
+  });
+
+const reasonText = (reason?: string) =>
+  reason === "conflict"
+    ? "Horário ocupado"
+    : reason?.includes("horário de atendimento")
+      ? "Fora da disponibilidade do profissional"
+      : reason?.includes("funcionamento")
+        ? "Fora do funcionamento da unidade"
+        : "Indisponível";
+export const planRecurrence = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(recurrenceSchema)
+  .handler(async ({ data, context }) => {
+    const { tenant_id, frequency, starts, dry_run, ...base } = data;
+    const result = await context.supabase.rpc("schedule_recurrence", {
+      t: tenant_id,
+      base,
+      frequency,
+      starts,
+      dry_run,
+    });
+    if (result.error)
+      throw new Error(
+        dry_run
+          ? "Não foi possível verificar a recorrência. Confira o módulo contratado e sua permissão."
+          : "Alguma sessão ficou indisponível. Verifique os horários novamente antes de salvar.",
+      );
+    const parsed = z
+      .object({
+        series_id: z.string().nullable(),
+        results: z.array(
+          z.object({ starts_at: z.string(), ok: z.boolean(), reason: z.string().optional() }),
+        ),
+      })
+      .parse(result.data);
+    return {
+      series_id: parsed.series_id,
+      results: parsed.results.map((r) => ({
+        starts_at: r.starts_at.slice(0, 16),
+        ok: r.ok,
+        reason: r.ok ? "" : reasonText(r.reason),
+      })),
+    };
+  });
+export const getSeriesSummary = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ tenant_id: z.uuid(), series_id: z.uuid() }))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.rpc("series_summary", {
+      t: data.tenant_id,
+      s: data.series_id,
+    });
+    if (result.error || !result.data) return null;
+    return z
+      .object({
+        frequency: z.string(),
+        sessions: z.number(),
+        completed: z.number(),
+        cancelled: z.number(),
+        future: z.number(),
+        remaining: z.number(),
+      })
+      .parse(result.data);
   });
