@@ -14,11 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      appointment_products: {
+        Row: {
+          appointment_id: string
+          branch_id: string
+          commission_percent: number
+          created_at: string
+          created_by: string | null
+          id: string
+          product_id: string
+          product_name: string
+          professional_id: string
+          quantity: number
+          tenant_id: string
+          unit_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id: string
+          branch_id: string
+          commission_percent?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          product_id: string
+          product_name?: string
+          professional_id: string
+          quantity?: number
+          tenant_id: string
+          unit_price?: number
+        }
+        Update: {
+          appointment_id?: string
+          branch_id?: string
+          commission_percent?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          product_id?: string
+          product_name?: string
+          professional_id?: string
+          quantity?: number
+          tenant_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_products_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_products_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_products_tenant_id_product_id_fkey"
+            columns: ["tenant_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           branch_id: string
           client_id: string
           client_name: string
+          commission_percent: number
           created_at: string
           duration_minutes: number
           ends_at: string
@@ -40,6 +109,7 @@ export type Database = {
           branch_id: string
           client_id: string
           client_name?: string
+          commission_percent?: number
           created_at?: string
           duration_minutes: number
           ends_at: string
@@ -60,6 +130,7 @@ export type Database = {
           branch_id?: string
           client_id?: string
           client_name?: string
+          commission_percent?: number
           created_at?: string
           duration_minutes?: number
           ends_at?: string
@@ -364,6 +435,58 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      products: {
+        Row: {
+          active: boolean
+          branch_id: string
+          commission_percent: number
+          created_at: string
+          description: string
+          id: string
+          name: string
+          price: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          branch_id: string
+          commission_percent?: number
+          created_at?: string
+          description?: string
+          id?: string
+          name: string
+          price?: number
+          tenant_id: string
+        }
+        Update: {
+          active?: boolean
+          branch_id?: string
+          commission_percent?: number
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+          price?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "products_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       professional_schedules: {
         Row: {
@@ -802,6 +925,15 @@ export type Database = {
       replace_branch_hours: {
         Args: { b: string; hours: Json; t: string }
         Returns: undefined
+      }
+      sale_products: {
+        Args: { b: string; t: string }
+        Returns: {
+          commission_percent: number
+          id: string
+          name: string
+          price: number
+        }[]
       }
       save_professional: {
         Args: { p: string; record: Json; schedules: Json; t: string }

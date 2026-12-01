@@ -27,6 +27,7 @@ import { WorkspaceShell, workspaceOptions } from "./workspace";
 import { Empty } from "./platform";
 import { AppointmentEditor } from "./appointment-editor";
 import { BranchHoursEditor } from "./branch-hours-editor";
+import { VisitProducts } from "./visit-products";
 import { agendaOptions, type AgendaData, type Appointment } from "@/lib/agenda-options";
 import {
   agendaRange,
@@ -609,6 +610,13 @@ function VisitDetails({
           {visit.notes && (
             <p className="whitespace-pre-wrap break-words border-t pt-3">{visit.notes}</p>
           )}
+          <VisitProducts
+            tenant={tenant}
+            visitId={visit.id}
+            branchId={visit.branch_id}
+            canWrite={canWrite}
+            cancelled={visit.status === "cancelled"}
+          />
         </div>
         {canWrite && (
           <>
