@@ -116,8 +116,17 @@ export const sendInvitation = createServerFn({ method: "POST" })
       .single();
     if (!tenant || tenant.status !== "active") throw new Error("A empresa precisa estar ativa.");
     const { getRequest } = await import("@tanstack/react-start/server");
-    const requestOrigin = new URL(getRequest().url).origin;
-    if (new URL(data.origin).origin !== requestOrigin)
+    const request = getRequest();
+    // The preview proxy can rewrite request.url to its internal host. The
+    // browser's Origin header retains the public address used by the caller.
+    const requestOrigin = request.headers.get("origin") ?? new URL(request.url).origin;
+    const inviteOrigin = new URL(data.origin);
+    if (
+      !["https:", "http:"].includes(inviteOrigin.protocol) ||
+      inviteOrigin.origin !== requestOrigin ||
+      inviteOrigin.username ||
+      inviteOrigin.password
+    )
       throw new Error("Origem do convite inválida.");
     const token = crypto.randomUUID() + crypto.randomUUID();
     const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
@@ -137,7 +146,7 @@ export const sendInvitation = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error || !inv) throw new Error("Não foi possível criar o convite.");
-    const inviteUrl = `${data.origin}/invite?token=${encodeURIComponent(token)}`;
+    const inviteUrl = `${inviteOrigin.origin}/invite?token=${encodeURIComponent(token)}`;
     const result = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
       redirectTo: inviteUrl,
     });

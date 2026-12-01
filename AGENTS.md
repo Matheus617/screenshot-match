@@ -34,3 +34,4 @@ use the editor.
 - Store global roles separately from profiles and tenant roles in protected memberships; enforce membership, subscription and action permissions in PostgreSQL RLS to prevent cross-tenant requests.
 - Use tenant-aware server functions and Query caches for protected screens; administrative invitations use privileged clients only after explicit role checks.
 - Provision the first global administrator only through trusted operator tooling, never through a public application endpoint.
+- Validate invitation return origins against the browser Origin header, falling back to the request URL only when absent; preview proxies rewrite the internal request host.
