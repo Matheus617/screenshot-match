@@ -67,7 +67,7 @@ export const getWorkspace = createServerFn({ method: "POST" })
           .select("id")
           .eq("tenant_id", member.tenant_id);
         const modules = await Promise.all(
-          ["branches", "professionals", "services", "agenda", "products", "reports", "animals", "finance"].map(async (module) => {
+          ["branches", "professionals", "services", "agenda", "products", "reports", "animals", "finance", "clinical"].map(async (module) => {
             const scopes = [null, ...(branches.data ?? []).map((b) => b.id)];
             const reads = await Promise.all(
               scopes.map((b) =>
@@ -79,7 +79,18 @@ export const getWorkspace = createServerFn({ method: "POST" })
                 }),
               ),
             );
-            return { module, allowed: reads.some((r) => r.data === true) };
+            let allowed = reads.some((r) => r.data === true);
+            // Owners see the clinical entry so they can explicitly opt in to clinical access.
+            if (!allowed && module === "clinical" && member.role === "owner") {
+              const enabled = await context.supabase
+                .from("tenant_modules")
+                .select("enabled")
+                .eq("tenant_id", member.tenant_id)
+                .eq("module_key", "clinical")
+                .maybeSingle();
+              allowed = enabled.data?.enabled === true;
+            }
+            return { module, allowed };
           }),
         );
         return { tenantId: member.tenant_id, modules };

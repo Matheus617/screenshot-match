@@ -14,6 +14,146 @@ export type Database = {
   }
   public: {
     Tables: {
+      anamnesis_responses: {
+        Row: {
+          answers: NonNullable<Json>
+          appointment_id: string | null
+          branch_id: string
+          client_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          previous_id: string | null
+          professional_id: string | null
+          questions: NonNullable<Json>
+          template_id: string
+          template_name: string
+          tenant_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          appointment_id?: string | null
+          branch_id: string
+          client_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          previous_id?: string | null
+          professional_id?: string | null
+          questions?: NonNullable<Json>
+          template_id: string
+          template_name?: string
+          tenant_id: string
+          version?: number
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          appointment_id?: string | null
+          branch_id?: string
+          client_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          previous_id?: string | null
+          professional_id?: string | null
+          questions?: NonNullable<Json>
+          template_id?: string
+          template_name?: string
+          tenant_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anamnesis_responses_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "anamnesis_responses_previous_id_fkey"
+            columns: ["previous_id"]
+            isOneToOne: false
+            referencedRelation: "anamnesis_responses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "anamnesis_responses_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "anamnesis_responses_tenant_id_client_id_fkey"
+            columns: ["tenant_id", "client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "anamnesis_responses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "anamnesis_responses_tenant_id_template_id_fkey"
+            columns: ["tenant_id", "template_id"]
+            isOneToOne: false
+            referencedRelation: "anamnesis_templates"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
+      anamnesis_templates: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          id: string
+          name: string
+          questions: NonNullable<Json>
+          specialty: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          name: string
+          questions?: NonNullable<Json>
+          specialty?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+          questions?: NonNullable<Json>
+          specialty?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anamnesis_templates_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       animals: {
         Row: {
           active: boolean
@@ -506,6 +646,149 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      clinical_documents: {
+        Row: {
+          branch_id: string
+          category: string
+          client_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          mime_type: string
+          name: string
+          size_bytes: number
+          storage_path: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          category?: string
+          client_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mime_type: string
+          name: string
+          size_bytes: number
+          storage_path: string
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          category?: string
+          client_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mime_type?: string
+          name?: string
+          size_bytes?: number
+          storage_path?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinical_documents_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_documents_tenant_id_client_id_fkey"
+            columns: ["tenant_id", "client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_documents_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clinical_entries: {
+        Row: {
+          branch_id: string
+          client_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          entry_date: string
+          id: string
+          kind: string
+          notes: string
+          professional_id: string | null
+          session_number: number | null
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          client_id: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          entry_date?: string
+          id?: string
+          kind?: string
+          notes?: string
+          professional_id?: string | null
+          session_number?: number | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          client_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          entry_date?: string
+          id?: string
+          kind?: string
+          notes?: string
+          professional_id?: string | null
+          session_number?: number | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinical_entries_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_entries_tenant_id_client_id_fkey"
+            columns: ["tenant_id", "client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_entries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clinical_entries_tenant_id_professional_id_fkey"
+            columns: ["tenant_id", "professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["tenant_id", "id"]
           },
         ]
       }
@@ -1169,6 +1452,8 @@ export type Database = {
         Args: { t: string; u: string }
         Returns: boolean
       }
+      clinical_any: { Args: { a: string; t: string }; Returns: boolean }
+      clinical_people: { Args: { t: string }; Returns: Json }
       create_professional: {
         Args: { record: Json; schedules: Json; t: string }
         Returns: string
@@ -1185,6 +1470,7 @@ export type Database = {
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_tenant_manager: { Args: { t: string }; Returns: boolean }
       is_tenant_member: { Args: { t: string }; Returns: boolean }
+      log_clinical_view: { Args: { c: string; t: string }; Returns: undefined }
       professional_access: {
         Args: { a: string; p: string; t: string }
         Returns: boolean
@@ -1228,6 +1514,10 @@ export type Database = {
         Returns: Json
       }
       series_summary: { Args: { s: string; t: string }; Returns: Json }
+      set_own_clinical_access: {
+        Args: { allowed: boolean; t: string }
+        Returns: undefined
+      }
       team_directory: {
         Args: { t: string }
         Returns: {

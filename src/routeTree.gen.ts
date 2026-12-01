@@ -28,6 +28,7 @@ import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authentic
 import { Route as AuthenticatedModulosRouteImport } from './routes/_authenticated/modulos'
 import { Route as AuthenticatedProdutosRouteImport } from './routes/_authenticated/produtos'
 import { Route as AuthenticatedProfissionaisRouteImport } from './routes/_authenticated/profissionais'
+import { Route as AuthenticatedProntuariosRouteImport } from './routes/_authenticated/prontuarios'
 import { Route as AuthenticatedServicosRouteImport } from './routes/_authenticated/servicos'
 import { Route as AuthenticatedUnidadesRouteImport } from './routes/_authenticated/unidades'
 import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
@@ -128,6 +129,12 @@ const AuthenticatedProfissionaisRoute =
     path: '/profissionais',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedProntuariosRoute =
+  AuthenticatedProntuariosRouteImport.update({
+    id: '/prontuarios',
+    path: '/prontuarios',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedServicosRoute = AuthenticatedServicosRouteImport.update({
   id: '/servicos',
   path: '/servicos',
@@ -163,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/modulos': typeof AuthenticatedModulosRoute
   '/produtos': typeof AuthenticatedProdutosRoute
   '/profissionais': typeof AuthenticatedProfissionaisRoute
+  '/prontuarios': typeof AuthenticatedProntuariosRoute
   '/servicos': typeof AuthenticatedServicosRoute
   '/unidades': typeof AuthenticatedUnidadesRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
@@ -186,6 +194,7 @@ export interface FileRoutesByTo {
   '/modulos': typeof AuthenticatedModulosRoute
   '/produtos': typeof AuthenticatedProdutosRoute
   '/profissionais': typeof AuthenticatedProfissionaisRoute
+  '/prontuarios': typeof AuthenticatedProntuariosRoute
   '/servicos': typeof AuthenticatedServicosRoute
   '/unidades': typeof AuthenticatedUnidadesRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
@@ -211,6 +220,7 @@ export interface FileRoutesById {
   '/_authenticated/modulos': typeof AuthenticatedModulosRoute
   '/_authenticated/produtos': typeof AuthenticatedProdutosRoute
   '/_authenticated/profissionais': typeof AuthenticatedProfissionaisRoute
+  '/_authenticated/prontuarios': typeof AuthenticatedProntuariosRoute
   '/_authenticated/servicos': typeof AuthenticatedServicosRoute
   '/_authenticated/unidades': typeof AuthenticatedUnidadesRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
@@ -236,6 +246,7 @@ export interface FileRouteTypes {
     | '/modulos'
     | '/produtos'
     | '/profissionais'
+    | '/prontuarios'
     | '/servicos'
     | '/unidades'
     | '/usuarios'
@@ -259,6 +270,7 @@ export interface FileRouteTypes {
     | '/modulos'
     | '/produtos'
     | '/profissionais'
+    | '/prontuarios'
     | '/servicos'
     | '/unidades'
     | '/usuarios'
@@ -283,6 +295,7 @@ export interface FileRouteTypes {
     | '/_authenticated/modulos'
     | '/_authenticated/produtos'
     | '/_authenticated/profissionais'
+    | '/_authenticated/prontuarios'
     | '/_authenticated/servicos'
     | '/_authenticated/unidades'
     | '/_authenticated/usuarios'
@@ -432,6 +445,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionaisRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/prontuarios': {
+      id: '/_authenticated/prontuarios'
+      path: '/prontuarios'
+      fullPath: '/prontuarios'
+      preLoaderRoute: typeof AuthenticatedProntuariosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/servicos': {
       id: '/_authenticated/servicos'
       path: '/servicos'
@@ -470,6 +490,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedModulosRoute: typeof AuthenticatedModulosRoute
   AuthenticatedProdutosRoute: typeof AuthenticatedProdutosRoute
   AuthenticatedProfissionaisRoute: typeof AuthenticatedProfissionaisRoute
+  AuthenticatedProntuariosRoute: typeof AuthenticatedProntuariosRoute
   AuthenticatedServicosRoute: typeof AuthenticatedServicosRoute
   AuthenticatedUnidadesRoute: typeof AuthenticatedUnidadesRoute
   AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
@@ -489,6 +510,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedModulosRoute: AuthenticatedModulosRoute,
   AuthenticatedProdutosRoute: AuthenticatedProdutosRoute,
   AuthenticatedProfissionaisRoute: AuthenticatedProfissionaisRoute,
+  AuthenticatedProntuariosRoute: AuthenticatedProntuariosRoute,
   AuthenticatedServicosRoute: AuthenticatedServicosRoute,
   AuthenticatedUnidadesRoute: AuthenticatedUnidadesRoute,
   AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
