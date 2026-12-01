@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep public entry and invite/recovery pages outside the client-only authenticated layout; protected server functions independently validate bearer credentials because UI gates are not security boundaries.
+- Store global roles separately from profiles and tenant roles in protected memberships; enforce membership, subscription and action permissions in PostgreSQL RLS to prevent cross-tenant requests.
+- Use tenant-aware server functions and Query caches for protected screens; administrative invitations use privileged clients only after explicit role checks.
+- Provision the first global administrator only through trusted operator tooling, never through a public application endpoint.
