@@ -96,6 +96,13 @@ export const getEntryHistory = createServerFn({ method: "POST" })
       action: h.action,
       created_at: h.created_at,
       actor_name: h.actor_name,
-      changes: (h.changes ?? {}) as { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null },
+      changed: changedFields(h.action, h.changes),
     }));
   });
+
+const tracked = ["description", "amount", "due_date", "status", "paid_at", "payment_method", "category", "kind", "branch_id", "account_id"];
+function changedFields(action: string, changes: unknown): string[] {
+  if (action !== "UPDATE" || !changes || typeof changes !== "object") return [];
+  const c = changes as { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null };
+  return tracked.filter((k) => JSON.stringify(c.before?.[k]) !== JSON.stringify(c.after?.[k]));
+}

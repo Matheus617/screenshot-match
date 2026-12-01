@@ -258,7 +258,7 @@ function Actions({ busy, close, error }: { busy: boolean; close: () => void; err
     </>
   );
 }
-function MethodSelect({ value }: { value?: string }) {
+function MethodSelect({ value }: { value?: string | undefined }) {
   return (
     <select name="payment_method" className="form-select" defaultValue={value ?? ""}>
       <option value="">Não informada</option>
@@ -268,7 +268,7 @@ function MethodSelect({ value }: { value?: string }) {
   );
 }
 
-function EntryEditor({ tenant, data, row, close, done }: { tenant: string; data: FinanceData; row?: Entry; close: () => void; done: () => void }) {
+function EntryEditor({ tenant, data, row, close, done }: { tenant: string; data: FinanceData; row?: Entry | undefined; close: () => void; done: () => void }) {
   const available = data.branches.filter((b) => b.write && (b.active || b.id === row?.branch_id));
   const save = useServerFn(saveEntry);
   const qc = useQueryClient();
@@ -396,9 +396,7 @@ function HistoryDialog({ tenant, entry, close }: { tenant: string; entry: Entry;
       ) : (
         <ol className="grid gap-3">
           {(data ?? []).map((h, i) => {
-            const changed = h.action === "UPDATE"
-              ? Object.keys(fieldLabels).filter((k) => JSON.stringify(h.changes.before?.[k]) !== JSON.stringify(h.changes.after?.[k])).map((k) => fieldLabels[k])
-              : [];
+            const changed = h.changed.map((k) => fieldLabels[k] ?? k);
             return (
               <li key={i} className="rounded-md border p-3 text-sm">
                 <div className="font-medium">{actionLabels[h.action] ?? h.action} · {new Date(h.created_at).toLocaleString("pt-BR")}</div>
@@ -455,7 +453,7 @@ function Accounts({ tenant, data, notify }: { tenant: string; data: FinanceData;
   );
 }
 
-function AccountEditor({ tenant, row, close, done }: { tenant: string; row?: FinanceData["accounts"][number]; close: () => void; done: () => void }) {
+function AccountEditor({ tenant, row, close, done }: { tenant: string; row?: FinanceData["accounts"][number] | undefined; close: () => void; done: () => void }) {
   const save = useServerFn(saveAccount);
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
