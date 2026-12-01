@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Building2, Plus, Search, Pencil, ChevronLeft, ChevronRight } from "lucide-react";
+import { Building2, Download, Plus, Search, Pencil, ChevronLeft, ChevronRight } from "lucide-react";
 import { WorkspaceShell, workspaceOptions } from "./workspace";
 import { Empty } from "./platform";
 import { CatalogEditor } from "./catalog-editor";
@@ -9,6 +9,7 @@ import { catalogNames, weekdays, type CatalogKind } from "@/lib/catalog.schemas"
 import { money } from "@/lib/central.schemas";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { toCsv, downloadCsv } from "@/lib/csv";
 
 export function CatalogPage({ kind }: { kind: CatalogKind }) {
   const { data: w } = useSuspenseQuery(workspaceOptions);
@@ -115,16 +116,94 @@ export function CatalogPanel({
         <span className="text-sm text-muted-foreground">
           {source.length} {source.length === 1 ? "registro" : "registros"}
         </span>
-        {canCreate && (
-          <Button onClick={() => setEditing(null)}>
-            <Plus />
-            {kind === "branches"
-              ? "Nova unidade"
-              : kind === "professionals"
-                ? "Novo profissional"
-                : "Novo serviço"}
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            disabled={!filtered.length}
+            onClick={() => {
+              const situ = (a: boolean) => (a ? "Ativo" : "Inativo");
+              const csv =
+                kind === "branches"
+                  ? toCsv(
+                      ["Nome", "Identificador", "Responsável", "Telefone", "Situação"],
+                      data.branches
+                        .filter((b) => filtered.some((f) => f.id === b.id))
+                        .map((b) => [
+                          b.name,
+                          b.identifier,
+                          b.responsible_name,
+                          b.phone,
+                          situ(b.active),
+                        ]),
+                    )
+                  : kind === "professionals"
+                    ? toCsv(
+                        [
+                          "Nome",
+                          "Unidade principal",
+                          "Telefone",
+                          "E-mail",
+                          "Especialidade",
+                          "Sala padrão",
+                          "Horários",
+                          "Situação",
+                        ],
+                        data.professionals
+                          .filter((p) => filtered.some((f) => f.id === p.id))
+                          .map((p) => [
+                            p.name,
+                            branchName(p.branch_id),
+                            p.phone,
+                            p.email,
+                            p.specialty,
+                            p.default_room,
+                            data.schedules
+                              .filter((s) => s.professional_id === p.id)
+                              .map(
+                                (s) =>
+                                  `${weekdays[s.weekday]} ${s.starts_at.slice(0, 5)}-${s.ends_at.slice(0, 5)} (${branchName(s.branch_id)})`,
+                              )
+                              .join(", "),
+                            situ(p.active),
+                          ]),
+                      )
+                    : toCsv(
+                        ["Nome", "Unidade", "Duração (min)", "Valor", "Comissão (%)", "Situação"],
+                        data.services
+                          .filter((v) => filtered.some((f) => f.id === v.id))
+                          .map((v) => [
+                            v.name,
+                            branchName(v.branch_id),
+                            v.duration_minutes,
+                            money(v.price),
+                            v.commission_percent,
+                            situ(v.active),
+                          ]),
+                      );
+              downloadCsv(
+                kind === "branches"
+                  ? "unidades"
+                  : kind === "professionals"
+                    ? "profissionais"
+                    : "servicos",
+                csv,
+              );
+            }}
+          >
+            <Download />
+            Exportar CSV
           </Button>
-        )}
+          {canCreate && (
+            <Button onClick={() => setEditing(null)}>
+              <Plus />
+              {kind === "branches"
+                ? "Nova unidade"
+                : kind === "professionals"
+                  ? "Novo profissional"
+                  : "Novo serviço"}
+            </Button>
+          )}
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-3 mb-5">
         <div className="relative flex-1 min-w-40">

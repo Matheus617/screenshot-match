@@ -15,7 +15,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Empty } from "@/components/central/platform";
-import { Plus, Search, Users, Pencil } from "lucide-react";
+import { Plus, Search, Users, Pencil, Download } from "lucide-react";
+import { toCsv, downloadCsv } from "@/lib/csv";
 const clientsOptions = (tenant_id: string) =>
   queryOptions({
     queryKey: ["clients", tenant_id],
@@ -90,10 +91,28 @@ function ClientList({ tenant }: { tenant: string }) {
           <h1>Clientes</h1>
           <p>O relacionamento com seus clientes começa aqui.</p>
         </div>
-        <Button onClick={() => setEditing(null)}>
-          <Plus />
-          Novo cliente
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            disabled={!filtered.length}
+            onClick={() =>
+              downloadCsv(
+                "clientes",
+                toCsv(
+                  ["Nome", "Telefone", "E-mail", "Observações"],
+                  filtered.map((c) => [c.name, c.phone, c.email, c.notes]),
+                ),
+              )
+            }
+          >
+            <Download />
+            Exportar CSV
+          </Button>
+          <Button onClick={() => setEditing(null)}>
+            <Plus />
+            Novo cliente
+          </Button>
+        </div>
       </div>
       {notice && (
         <p role="status" className="bg-success-soft text-success p-3 mb-5 rounded-md">

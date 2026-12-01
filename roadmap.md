@@ -7,7 +7,7 @@
 - [ ] Etapa 2: clientes, profissionais, serviços, unidades, agenda e exportações reais.
   - [x] Continuação solicitada: cadastros de unidades, profissionais com horários por unidade e catálogo de serviços; criação, edição, filtros e persistência verificados com conta temporária, incluindo telas no celular.
   - [x] Continuação solicitada: agenda diária/semanal/mensal, filtros por profissional/sala/unidade, agendamento e edição, confirmação/cancelamento e estados de atendimento, duração automática, horários de funcionamento e prevenção de conflitos; fluxo verificado com conta temporária no computador e celular.
-  - [ ] Exportações após a agenda operacional.
+  - [x] Exportações em CSV de clientes, agenda (período exibido), unidades, profissionais e serviços, respeitando os filtros e o acesso de cada pessoa.
 - [ ] Etapa 3: produtos, comissões, recorrência e animais.
 - [ ] Etapa 4: financeiro, prontuários, anamnese e documentos privados.
 - [ ] Etapa 5: ajuda, onboarding, identidade individual e preparação das integrações futuras.

@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
+  Download,
   Settings2,
   Clock,
   MapPin,
@@ -37,6 +38,7 @@ import {
 import { changeAppointmentStatus } from "@/lib/agenda.functions";
 import { money } from "@/lib/central.schemas";
 import { Button } from "@/components/ui/button";
+import { toCsv, downloadCsv } from "@/lib/csv";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -225,6 +227,46 @@ export function AgendaPanel({
           <span className="text-xs text-muted-foreground">{appointments.length} visitas</span>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            disabled={!appointments.length}
+            onClick={() =>
+              downloadCsv(
+                "agenda",
+                toCsv(
+                  [
+                    "Data",
+                    "Início",
+                    "Término",
+                    "Cliente",
+                    "Profissional",
+                    "Serviço",
+                    "Sala",
+                    "Duração (min)",
+                    "Valor",
+                    "Situação",
+                    "Observações",
+                  ],
+                  appointments.map((a) => [
+                    a.starts_at.slice(0, 10).split("-").reverse().join("/"),
+                    a.starts_at.slice(11, 16),
+                    a.ends_at.slice(11, 16),
+                    a.client_name,
+                    a.professional_name,
+                    a.service_name,
+                    a.room,
+                    a.duration_minutes,
+                    money(a.price),
+                    statusLabels[a.status as keyof typeof statusLabels],
+                    a.notes,
+                  ]),
+                ),
+              )
+            }
+          >
+            <Download />
+            Exportar CSV
+          </Button>
           {branch.manageHours && (
             <Button
               size="icon"
