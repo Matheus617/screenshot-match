@@ -30,6 +30,9 @@ export const resourceSchema = z.object({
     }),
   ),
   clients: z.array(z.object({ id: z.uuid(), name: z.string(), phone: z.string() })),
+  animals: z
+    .array(z.object({ id: z.uuid(), name: z.string(), species: z.string(), client_id: z.uuid() }))
+    .default([]),
   schedules: z.array(
     z.object({
       professional_id: z.uuid(),
@@ -46,6 +49,7 @@ export const appointmentSchema = z.object({
   client_id: z.uuid(),
   professional_id: z.uuid(),
   service_id: z.uuid(),
+  animal_id: z.uuid().nullable().default(null),
   room: z.string().trim().max(100),
   starts_at: z.iso.datetime({ local: true }),
   status: z.enum(appointmentStatuses),
@@ -128,6 +132,7 @@ export const recurrenceSchema = z.object({
   client_id: z.uuid(),
   professional_id: z.uuid(),
   service_id: z.uuid(),
+  animal_id: z.uuid().nullable().optional(),
   room: z.string().trim().max(100),
   notes: z.string().trim().max(5000),
   frequency: z.enum(recurrenceFrequencies),

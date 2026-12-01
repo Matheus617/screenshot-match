@@ -14,6 +14,77 @@ export type Database = {
   }
   public: {
     Tables: {
+      animals: {
+        Row: {
+          active: boolean
+          approximate_age: string
+          birth_date: string | null
+          branch_id: string
+          breed: string
+          client_id: string
+          created_at: string
+          id: string
+          name: string
+          notes: string
+          sex: string
+          species: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          approximate_age?: string
+          birth_date?: string | null
+          branch_id: string
+          breed?: string
+          client_id: string
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string
+          sex?: string
+          species: string
+          tenant_id: string
+        }
+        Update: {
+          active?: boolean
+          approximate_age?: string
+          birth_date?: string | null
+          branch_id?: string
+          breed?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string
+          sex?: string
+          species?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "animals_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "animals_tenant_id_client_id_fkey"
+            columns: ["tenant_id", "client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "animals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointment_products: {
         Row: {
           appointment_id: string
@@ -130,6 +201,7 @@ export type Database = {
       }
       appointments: {
         Row: {
+          animal_id: string | null
           branch_id: string
           client_id: string
           client_name: string
@@ -154,6 +226,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          animal_id?: string | null
           branch_id: string
           client_id: string
           client_name?: string
@@ -177,6 +250,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          animal_id?: string | null
           branch_id?: string
           client_id?: string
           client_name?: string
@@ -200,6 +274,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "appointments_animal"
+            columns: ["tenant_id", "animal_id"]
+            isOneToOne: false
+            referencedRelation: "animals"
+            referencedColumns: ["tenant_id", "id"]
+          },
           {
             foreignKeyName: "appointments_series_fk"
             columns: ["tenant_id", "series_id"]

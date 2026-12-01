@@ -22,6 +22,7 @@ const data: AgendaData = {
   appointments: [],
   hours: [],
   resources: {
+    animals: [],
     clients: [{ id: client, name: "Clara", phone: "11999999999" }],
     professionals: [{ id: professional, name: "Ana", default_room: "Sala 1" }],
     services: [{ id: service, name: "Consulta", duration_minutes: 45, price: 125.5 }],

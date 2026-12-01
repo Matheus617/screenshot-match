@@ -33,6 +33,7 @@ export function AppointmentEditor({
   date,
   close,
   done,
+  preset,
 }: {
   tenant: string;
   data: AgendaData;
@@ -40,10 +41,12 @@ export function AppointmentEditor({
   date: string;
   close: () => void;
   done: () => void;
+  preset?: { client_id: string; animal_id: string };
 }) {
   const branch = data.branch;
   const resources = data.resources;
-  const [client, setClient] = useState(visit?.client_id ?? "");
+  const [client, setClient] = useState(visit?.client_id ?? preset?.client_id ?? "");
+  const [animal, setAnimal] = useState(visit?.animal_id ?? preset?.animal_id ?? "");
   const [professional, setProfessional] = useState(visit?.professional_id ?? "");
   const [service, setService] = useState(visit?.service_id ?? "");
   const [day, setDay] = useState(visit?.starts_at.slice(0, 10) ?? date);
@@ -62,9 +65,10 @@ export function AppointmentEditor({
     rows: { starts_at: string; ok: boolean; reason: string }[];
   } | null>(null);
   const recurring = !visit && data.recurrence && frequency !== "single";
-  const planKey = [client, professional, service, day, time, room, frequency, sessions].join("|");
+  const planKey = [client, animal, professional, service, day, time, room, frequency, sessions].join("|");
   const currentPlan = plan?.key === planKey ? plan.rows : null;
   const qc = useQueryClient();
+  const tutorAnimals = (resources.animals ?? []).filter((a) => a.client_id === client);
   const selectedService = resources.services.find((s) => s.id === service);
   const unchanged =
     visit &&
@@ -96,6 +100,7 @@ export function AppointmentEditor({
           tenant_id: tenant,
           branch_id: branch.id,
           client_id: client,
+          animal_id: animal || null,
           professional_id: professional,
           service_id: service,
           room,
@@ -119,6 +124,7 @@ export function AppointmentEditor({
           tenant_id: tenant,
           branch_id: branch.id,
           client_id: client,
+          animal_id: animal || null,
           professional_id: professional,
           service_id: service,
           starts_at: starts,
@@ -159,7 +165,10 @@ export function AppointmentEditor({
               className="form-select"
               required
               value={client}
-              onChange={(e) => setClient(e.target.value)}
+              onChange={(e) => {
+                setClient(e.target.value);
+                setAnimal("");
+              }}
             >
               <option value="" disabled>
                 Selecione o cliente
@@ -174,6 +183,27 @@ export function AppointmentEditor({
               ))}
             </select>
           </label>
+          {(tutorAnimals.length > 0 || animal) && (
+            <label className="form-label">
+              Animal
+              <select
+                aria-label="Animal"
+                className="form-select"
+                value={animal}
+                onChange={(e) => setAnimal(e.target.value)}
+              >
+                <option value="">Sem animal vinculado</option>
+                {animal && !tutorAnimals.some((a) => a.id === animal) && (
+                  <option value={animal}>Animal vinculado (inativo)</option>
+                )}
+                {tutorAnimals.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name} · {a.species}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="form-label">
               Profissional

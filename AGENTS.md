@@ -42,3 +42,4 @@ use the editor.
 - Appointments store unit-local wall times and service snapshots; database triggers calculate duration and validate availability, while exclusion constraints prevent concurrent professional/room overlaps. Agenda resources expose only scoped scheduling fields, never broadened catalog access.
 - Product sales and visits snapshot price and commission at sale/booking time via database triggers; commission reports read only completed visits so later catalog edits never change history.
 - Recurring series are created by one invoker-rights RPC: a dry run reports each session's conflicts without saving, and confirmation inserts all sessions atomically so recurrences never create conflicts silently.
+- Animals belong to a tutor (client) in the same tenant and to one branch; appointments may reference an animal and a trigger rejects animals not owned by the visit's tutor in that branch, so history stays consistent.

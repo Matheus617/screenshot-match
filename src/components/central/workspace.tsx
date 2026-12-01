@@ -21,6 +21,7 @@ import {
   UserRound,
   CalendarDays,
   Package,
+  PawPrint,
   Percent,
 } from "lucide-react";
 import { getWorkspace, getPlatform, saveTheme } from "@/lib/central.functions";
@@ -107,6 +108,7 @@ export function WorkspaceShell({
       },
       { module: "services", to: "/servicos" as const, label: "Serviços", icon: Scissors },
       { module: "agenda", to: "/agenda" as const, label: "Agenda", icon: CalendarDays },
+      { module: "animals", to: "/animais" as const, label: "Animais", icon: PawPrint },
       { module: "products", to: "/produtos" as const, label: "Produtos", icon: Package },
       { module: "reports", to: "/comissoes" as const, label: "Comissões", icon: Percent },
     ].filter((item) =>
