@@ -5,7 +5,7 @@ vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ invalidateQueries: f.invalidate }),
 }));
-vi.mock("@/lib/agenda.functions", () => ({ saveAppointment: f.save }));
+vi.mock("@/lib/agenda.functions", () => ({ saveAppointment: f.save, planRecurrence: vi.fn() }));
 import { AppointmentEditor } from "@/components/central/appointment-editor";
 import type { AgendaData } from "@/lib/agenda-options";
 const tenant = "00000000-0000-4000-8000-000000000001",
