@@ -6,6 +6,8 @@ import { z } from "zod";
 export const getWorkspace = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const accessLog = await context.supabase.rpc("record_session_access", { event: "LOGIN" });
+    if (accessLog.error) throw new Error("Não foi possível registrar seu acesso.");
     const [global, profile, memberships, preferences] = await Promise.all([
       context.supabase.rpc("is_super_admin"),
       context.supabase.from("profiles").select("*").eq("id", context.userId).single(),
@@ -24,7 +26,38 @@ export const getWorkspace = createServerFn({ method: "POST" })
           m: "clients",
           a: "read",
         });
-        return { tenantId: member.tenant_id, allowed: result.data === true };
+        const scoped =
+          result.data === true
+            ? []
+            : ((
+                await context.supabase
+                  .from("user_permissions")
+                  .select("branch_id")
+                  .eq("tenant_id", member.tenant_id)
+                  .eq("user_id", context.userId)
+                  .eq("module_key", "clients")
+                  .eq("action", "read")
+                  .eq("allowed", true)
+                  .not("branch_id", "is", null)
+              ).data ?? []);
+        const branchAccess = await Promise.all(
+          scoped.map(async (p) =>
+            p.branch_id
+              ? (
+                  await context.supabase.rpc("can_access", {
+                    t: member.tenant_id,
+                    m: "clients",
+                    a: "read",
+                    b: p.branch_id,
+                  })
+                ).data === true
+              : false,
+          ),
+        );
+        return {
+          tenantId: member.tenant_id,
+          allowed: result.data === true || branchAccess.some(Boolean),
+        };
       }),
     );
     return {
@@ -86,15 +119,13 @@ export const saveTenant = createServerFn({ method: "POST" })
     if (error || !saved)
       throw new Error("Não foi possível salvar a empresa. Verifique sua autorização.");
     const catalog = await context.supabase.from("modules").select("key");
-    const result = await context.supabase
-      .from("tenant_modules")
-      .upsert(
-        (catalog.data ?? []).map((m) => ({
-          tenant_id: saved.id,
-          module_key: m.key,
-          enabled: modules.includes(m.key),
-        })),
-      );
+    const result = await context.supabase.from("tenant_modules").upsert(
+      (catalog.data ?? []).map((m) => ({
+        tenant_id: saved.id,
+        module_key: m.key,
+        enabled: modules.includes(m.key),
+      })),
+    );
     if (result.error) throw new Error("Empresa salva; não foi possível atualizar os módulos.");
     return saved;
   });
@@ -152,9 +183,8 @@ export const sendInvitation = createServerFn({ method: "POST" })
       .single();
     if (error || !inv) throw new Error("Não foi possível criar o convite.");
     // Recipients must open the public app, never the editor-only sandbox host.
-    const returnOrigin = inviteOrigin.origin === editorOrigin
-      ? publicPreviewOrigin
-      : inviteOrigin.origin;
+    const returnOrigin =
+      inviteOrigin.origin === editorOrigin ? publicPreviewOrigin : inviteOrigin.origin;
     const inviteUrl = `${returnOrigin}/invite?token=${encodeURIComponent(token)}`;
     const result = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
       redirectTo: inviteUrl,
@@ -191,7 +221,33 @@ export const getClients = createServerFn({ method: "POST" })
       m: "clients",
       a: "read",
     });
-    if (!allowed) throw new Error("Você não tem acesso ao módulo de clientes desta empresa.");
+    if (!allowed) {
+      const scoped = await context.supabase
+        .from("user_permissions")
+        .select("branch_id")
+        .eq("tenant_id", data.tenant_id)
+        .eq("user_id", context.userId)
+        .eq("module_key", "clients")
+        .eq("action", "read")
+        .eq("allowed", true)
+        .not("branch_id", "is", null);
+      const access = await Promise.all(
+        (scoped.data ?? []).map(async (p) =>
+          p.branch_id
+            ? (
+                await context.supabase.rpc("can_access", {
+                  t: data.tenant_id,
+                  m: "clients",
+                  a: "read",
+                  b: p.branch_id,
+                })
+              ).data === true
+            : false,
+        ),
+      );
+      if (!access.some(Boolean))
+        throw new Error("Você não tem acesso ao módulo de clientes desta empresa.");
+    }
     const result = await context.supabase
       .from("clients")
       .select("*")

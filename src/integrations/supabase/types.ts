@@ -469,9 +469,32 @@ export type Database = {
         Args: { a: string; b?: string; m: string; t: string }
         Returns: boolean
       }
+      can_manage_team_member: {
+        Args: { t: string; u: string }
+        Returns: boolean
+      }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_tenant_manager: { Args: { t: string }; Returns: boolean }
       is_tenant_member: { Args: { t: string }; Returns: boolean }
+      record_session_access: { Args: { event?: string }; Returns: undefined }
+      save_team_member: {
+        Args: {
+          new_active: boolean
+          new_role: string
+          permissions: Json
+          t: string
+          u: string
+        }
+        Returns: undefined
+      }
+      team_directory: {
+        Args: { t: string }
+        Returns: {
+          display_name: string
+          email: string
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

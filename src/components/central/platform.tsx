@@ -61,12 +61,24 @@ export function PlatformPage({ view }: { view: PlatformView }) {
                 <Building2 className="text-primary mb-4" />
                 <h2 className="text-lg font-semibold">{m.tenants?.name}</h2>
                 <p className="text-muted-foreground mt-2">{roles[m.role]}</p>
-                <Button asChild className="mt-6">
-                  <Link to="/clientes">
-                    Abrir clientes
-                    <ArrowRight />
-                  </Link>
-                </Button>
+                {workspace.clientAccess.some((a) => a.tenantId === m.tenant_id && a.allowed) && (
+                  <Button asChild className="mt-6">
+                    <Link to="/clientes">
+                      Abrir clientes
+                      <ArrowRight />
+                    </Link>
+                  </Button>
+                )}
+                {m.active &&
+                  ["owner", "admin"].includes(m.role) &&
+                  m.tenants?.status === "active" && (
+                    <Button asChild variant="outline" className="mt-6 ml-2">
+                      <Link to="/equipe">
+                        <ShieldCheck />
+                        Gerenciar equipe
+                      </Link>
+                    </Button>
+                  )}
               </article>
             ))}
           </div>
@@ -635,7 +647,11 @@ function AuditTable({ data, compact = false }: { data: PlatformData; compact?: b
                       ? "Cadastro criado"
                       : a.action === "UPDATE"
                         ? "Registro atualizado"
-                        : "Registro removido"}
+                        : a.action === "LOGIN"
+                          ? "Entrada no sistema"
+                          : a.action === "LOGOUT"
+                            ? "Saída do sistema"
+                            : "Registro removido"}
                   </div>
                 </td>
                 <td>{data.tenants.find((t) => t.id === a.tenant_id)?.name ?? "Plataforma"}</td>
@@ -646,6 +662,7 @@ function AuditTable({ data, compact = false }: { data: PlatformData; compact?: b
                     tenant_users: "Usuário",
                     user_permissions: "Permissão",
                     clients: "Cliente",
+                    auth: "Acesso individual",
                   }[a.entity] ?? a.entity}
                 </td>
                 <td className="text-muted-foreground whitespace-nowrap">
@@ -887,16 +904,18 @@ function Field({
     </label>
   );
 }
-function InviteDialog({
+export function InviteDialog({
   tenantId,
   data,
   close,
   saved,
+  allowOwner = true,
 }: {
   tenantId: string;
-  data: PlatformData;
+  data: Pick<PlatformData, "tenants">;
   close: () => void;
   saved: () => void;
+  allowOwner?: boolean;
 }) {
   const send = useServerFn(sendInvitation);
   const [busy, setBusy] = useState(false);
@@ -980,17 +999,23 @@ function InviteDialog({
                 name="email"
                 type="email"
                 required
-                defaultValue={data.tenants.find((t) => t.id === tenantId)?.email}
+                defaultValue={allowOwner ? data.tenants.find((t) => t.id === tenantId)?.email : ""}
               />
             </label>
             <label className="form-label">
               Perfil de acesso
-              <select name="role" className="form-select" defaultValue="owner">
-                {Object.entries(roles).map(([key, name]) => (
-                  <option value={key} key={key}>
-                    {name}
-                  </option>
-                ))}
+              <select
+                name="role"
+                className="form-select"
+                defaultValue={allowOwner ? "owner" : "receptionist"}
+              >
+                {Object.entries(roles)
+                  .filter(([key]) => allowOwner || key !== "owner")
+                  .map(([key, name]) => (
+                    <option value={key} key={key}>
+                      {name}
+                    </option>
+                  ))}
               </select>
             </label>
             {error && (

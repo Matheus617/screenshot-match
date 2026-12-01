@@ -35,3 +35,6 @@ use the editor.
 - Use tenant-aware server functions and Query caches for protected screens; administrative invitations use privileged clients only after explicit role checks.
 - Provision the first global administrator only through trusted operator tooling, never through a public application endpoint.
 - Validate invitation return origins against the request or this project's exact editor/preview aliases; proxies may rewrite both Origin and URL, and editor invites must return to the public preview, never the editor host.
+- Team changes use an atomic tenant-validated database RPC and a tenant-keyed Query cache; protected owner/self memberships cannot be reassigned through team editing.
+- Read team contact details only through the manager-scoped directory RPC; never expose authentication records to the browser.
+- Deduplicate access audit events by verified JWT session ID (or user and verified issuance time when absent) in PostgreSQL; workspace entry records login and explicit sign-out records logout without persisting credentials.

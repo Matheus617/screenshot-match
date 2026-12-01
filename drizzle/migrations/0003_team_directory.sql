@@ -1,0 +1,3 @@
+CREATE FUNCTION public.team_directory(t uuid) RETURNS TABLE(user_id uuid,display_name text,email text) LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$ BEGIN IF NOT public.is_tenant_manager(t) THEN RAISE EXCEPTION 'Acesso não autorizado'; END IF; RETURN QUERY SELECT m.user_id,coalesce(p.display_name,''),coalesce(u.email,'') FROM public.tenant_users m LEFT JOIN public.profiles p ON p.id=m.user_id LEFT JOIN auth.users u ON u.id=m.user_id WHERE m.tenant_id=t; END $$;
+REVOKE ALL ON FUNCTION public.team_directory(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.team_directory(uuid) TO authenticated;

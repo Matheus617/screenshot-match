@@ -15,6 +15,34 @@
       "when": 1796149787593,
       "tag": "0001_tighten_function_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796151309051,
+      "tag": "0002_team_management_and_access_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796151339377,
+      "tag": "0003_team_directory",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796151585933,
+      "tag": "0004_normalize_team_directory_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796151696503,
+      "tag": "0005_audit_verified_sessions_without_identifier",
+      "breakpoints": true
     }
   ]
 }

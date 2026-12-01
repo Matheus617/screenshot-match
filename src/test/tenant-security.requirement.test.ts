@@ -94,6 +94,59 @@ describe("Módulos não contratados são bloqueados também no servidor", () => 
   });
 });
 describe("Usuários só conseguem acessar os módulos autorizados", () => {
+  it("O proprietário consegue bloquear a leitura de clientes da recepcionista", async () => {
+    const a = await company("permissions-owner@test.dev");
+    const user = await createUser(db, "permissions-receptionist@test.dev");
+    await db.query(
+      "insert into tenant_users(tenant_id,user_id,role) values($1,$2,'receptionist')",
+      [a.tenant, user],
+    );
+    await asUser(db, a.user, (tx) =>
+      tx.query("select save_team_member($1,$2,'receptionist',true,$3::jsonb)", [
+        a.tenant,
+        user,
+        JSON.stringify([
+          { module_key: "clients", action: "read", branch_id: null, allowed: false },
+        ]),
+      ]),
+    );
+    const result = await asUser(db, user, (tx) =>
+      tx.query<{ allowed: boolean }>("select can_access($1,'clients','read') as allowed", [
+        a.tenant,
+      ]),
+    );
+    expect(result.rows[0]?.allowed).toBe(false);
+  });
+  it("O proprietário consegue suspender um funcionário e impedir o acesso dele aos clientes", async () => {
+    const a = await company("suspend-team-owner@test.dev");
+    const user = await createUser(db, "suspend-team-person@test.dev");
+    await db.query(
+      "insert into tenant_users(tenant_id,user_id,role) values($1,$2,'receptionist')",
+      [a.tenant, user],
+    );
+    await asUser(db, a.user, (tx) =>
+      tx.query("select save_team_member($1,$2,'receptionist',false,'[]')", [a.tenant, user]),
+    );
+    const result = await asUser(db, user, (tx) =>
+      tx.query<{ allowed: boolean }>("select can_access($1,'clients','read') as allowed", [
+        a.tenant,
+      ]),
+    );
+    expect(result.rows[0]?.allowed).toBe(false);
+  });
+  it("A recepcionista não consegue alterar suas próprias permissões", async () => {
+    const a = await company("self-team-owner@test.dev");
+    const user = await createUser(db, "self-team-person@test.dev");
+    await db.query(
+      "insert into tenant_users(tenant_id,user_id,role) values($1,$2,'receptionist')",
+      [a.tenant, user],
+    );
+    await expect(
+      asUser(db, user, (tx) =>
+        tx.query("select save_team_member($1,$2,'admin',true,'[]')", [a.tenant, user]),
+      ),
+    ).rejects.toThrow(/autorizado/);
+  });
   it("O financeiro não consegue consultar clientes sem autorização individual", async () => {
     const a = await company("finance-owner@test.dev");
     const user = await createUser(db, "finance-person@test.dev");

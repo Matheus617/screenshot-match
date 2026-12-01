@@ -19,6 +19,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { getWorkspace, getPlatform, saveTheme } from "@/lib/central.functions";
+import { recordLogout } from "@/lib/team.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Brand } from "./brand";
@@ -47,6 +48,7 @@ export function WorkspaceShell({
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(workspace.preferences?.theme === "dark");
   const save = useServerFn(saveTheme);
+  const logExit = useServerFn(recordLogout);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     return () => {
@@ -63,6 +65,11 @@ export function WorkspaceShell({
     }
   }
   async function logout() {
+    try {
+      await logExit();
+    } catch {
+      /* Signing out must remain possible if audit is unavailable. */
+    }
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
@@ -77,6 +84,11 @@ export function WorkspaceShell({
   ];
   const tenantLinks = [
     { to: "/dashboard" as const, label: "Visão geral", icon: LayoutDashboard },
+    ...(workspace.memberships.some(
+      (m) => m.active && ["owner", "admin"].includes(m.role) && m.tenants?.status === "active",
+    )
+      ? [{ to: "/equipe" as const, label: "Equipe e permissões", icon: ShieldCheck }]
+      : []),
     ...(workspace.clientAccess.some((a) => a.allowed)
       ? [{ to: "/clientes" as const, label: "Clientes", icon: Users }]
       : []),
