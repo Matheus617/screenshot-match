@@ -2,6 +2,7 @@
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { testDb, createUser, asUser } from "./db";
+import { agendaFixture, insertVisit } from "./agenda-fixture";
 let db: PGlite;
 beforeAll(async () => {
   db = await testDb();
@@ -25,6 +26,15 @@ async function company(email: string) {
   return { user, tenant };
 }
 describe("Uma empresa não consegue acessar dados de outra", () => {
+  it("A proprietária não consegue consultar uma visita da agenda de outra empresa", async () => {
+    const a = await agendaFixture(db, "agenda-isolation-ana"),
+      b = await agendaFixture(db, "agenda-isolation-bruna");
+    const visit = await asUser(db, b.user, (tx) => insertVisit(tx, b, "09:00"));
+    const result = await asUser(db, a.user, (tx) =>
+      tx.query("select id from appointments where id=$1", [visit.rows[0]?.id]),
+    );
+    expect(result.rows).toEqual([]);
+  });
   it("A proprietária não consegue ler unidades, profissionais e serviços de outra empresa", async () => {
     const a = await company("catalog-ana@test.dev");
     const b = await company("catalog-bruna@test.dev");
@@ -91,6 +101,24 @@ describe("Uma empresa não consegue acessar dados de outra", () => {
   });
 });
 describe("Módulos não contratados são bloqueados também no servidor", () => {
+  it("A proprietária não consegue consultar nem criar visitas quando a agenda não está contratada", async () => {
+    const a = await agendaFixture(db, "agenda-module-disabled");
+    await asUser(db, a.user, (tx) => insertVisit(tx, a, "09:00"));
+    await db.query(
+      "update tenant_modules set enabled=false where tenant_id=$1 and module_key='agenda'",
+      [a.tenant],
+    );
+    expect(
+      (
+        await asUser(db, a.user, (tx) =>
+          tx.query("select id from appointments where tenant_id=$1", [a.tenant]),
+        )
+      ).rows,
+    ).toEqual([]);
+    await expect(asUser(db, a.user, (tx) => insertVisit(tx, a, "10:00"))).rejects.toThrow(
+      /row-level security/,
+    );
+  });
   it("O proprietário não consegue ler clientes quando o módulo não está contratado", async () => {
     const a = await company("disabled@test.dev");
     await db.query("update tenant_modules set enabled=false where tenant_id=$1", [a.tenant]);
@@ -122,6 +150,32 @@ describe("Módulos não contratados são bloqueados também no servidor", () => 
   });
 });
 describe("Usuários só conseguem acessar os módulos autorizados", () => {
+  it("Uma profissional autorizada em outra unidade não consegue ler as visitas do Centro", async () => {
+    const a = await agendaFixture(db, "agenda-branch-permission");
+    await asUser(db, a.user, (tx) => insertVisit(tx, a, "09:00"));
+    const employee = await createUser(db, "agenda-branch-bruna@test.dev");
+    await db.query(
+      "insert into tenant_users(tenant_id,user_id,role) values($1,$2,'professional')",
+      [a.tenant, employee],
+    );
+    const branches = await db.query<{ id: string }>(
+      "insert into branches(tenant_id,name) values($1,'Norte') returning id",
+      [a.tenant],
+    );
+    const branch = branches.rows[0]?.id;
+    if (!branch) throw new Error("Missing branch");
+    await db.query(
+      "insert into user_permissions(tenant_id,user_id,module_key,action,branch_id,allowed) values($1,$2,'agenda','read',$3,true)",
+      [a.tenant, employee, branch],
+    );
+    expect(
+      (
+        await asUser(db, employee, (tx) =>
+          tx.query("select id from appointments where tenant_id=$1", [a.tenant]),
+        )
+      ).rows,
+    ).toEqual([]);
+  });
   it("O proprietário consegue bloquear a leitura de clientes da recepcionista", async () => {
     const a = await company("permissions-owner@test.dev");
     const user = await createUser(db, "permissions-receptionist@test.dev");

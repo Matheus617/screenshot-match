@@ -19,6 +19,7 @@ import {
   ArrowUpRight,
   Scissors,
   UserRound,
+  CalendarDays,
 } from "lucide-react";
 import { getWorkspace, getPlatform, saveTheme } from "@/lib/central.functions";
 import { recordLogout } from "@/lib/team.functions";
@@ -103,6 +104,7 @@ export function WorkspaceShell({
         icon: UserRound,
       },
       { module: "services", to: "/servicos" as const, label: "Serviços", icon: Scissors },
+      { module: "agenda", to: "/agenda" as const, label: "Agenda", icon: CalendarDays },
     ].filter((item) =>
       workspace.operationalAccess?.some((a) =>
         a.modules.some((m) => m.module === item.module && m.allowed),

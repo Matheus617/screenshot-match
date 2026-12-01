@@ -39,3 +39,4 @@ use the editor.
 - Read team contact details only through the manager-scoped directory RPC; never expose authentication records to the browser.
 - Deduplicate access audit events by verified JWT session ID (or user and verified issuance time when absent) in PostgreSQL; workspace entry records login and explicit sign-out records logout without persisting credentials.
 - Operational catalogs use tenant-keyed queries and branch-scoped RLS; professional schedules are replaced atomically after validating every affected unit to prevent partial or cross-tenant changes.
+- Appointments store unit-local wall times and service snapshots; database triggers calculate duration and validate availability, while exclusion constraints prevent concurrent professional/room overlaps. Agenda resources expose only scoped scheduling fields, never broadened catalog access.

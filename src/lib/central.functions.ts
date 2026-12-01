@@ -67,7 +67,7 @@ export const getWorkspace = createServerFn({ method: "POST" })
           .select("id")
           .eq("tenant_id", member.tenant_id);
         const modules = await Promise.all(
-          ["branches", "professionals", "services"].map(async (module) => {
+          ["branches", "professionals", "services", "agenda"].map(async (module) => {
             const scopes = [null, ...(branches.data ?? []).map((b) => b.id)];
             const reads = await Promise.all(
               scopes.map((b) =>

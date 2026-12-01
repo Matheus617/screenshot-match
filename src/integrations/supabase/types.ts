@@ -14,6 +14,106 @@ export type Database = {
   }
   public: {
     Tables: {
+      appointments: {
+        Row: {
+          branch_id: string
+          client_id: string
+          client_name: string
+          created_at: string
+          duration_minutes: number
+          ends_at: string
+          id: string
+          notes: string
+          price: number
+          professional_id: string
+          professional_name: string
+          room: string
+          service_id: string
+          service_name: string
+          starts_at: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          client_id: string
+          client_name?: string
+          created_at?: string
+          duration_minutes: number
+          ends_at: string
+          id?: string
+          notes?: string
+          price?: number
+          professional_id: string
+          professional_name?: string
+          room?: string
+          service_id: string
+          service_name?: string
+          starts_at: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          client_id?: string
+          client_name?: string
+          created_at?: string
+          duration_minutes?: number
+          ends_at?: string
+          id?: string
+          notes?: string
+          price?: number
+          professional_id?: string
+          professional_name?: string
+          room?: string
+          service_id?: string
+          service_name?: string
+          starts_at?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "appointments_tenant_id_client_id_fkey"
+            columns: ["tenant_id", "client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "appointments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_tenant_id_professional_id_fkey"
+            columns: ["tenant_id", "professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "appointments_tenant_id_service_id_fkey"
+            columns: ["tenant_id", "service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -53,6 +153,42 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      branch_weekly_hours: {
+        Row: {
+          branch_id: string
+          ends_at: string
+          id: string
+          starts_at: string
+          tenant_id: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          ends_at: string
+          id?: string
+          starts_at: string
+          tenant_id: string
+          weekday: number
+        }
+        Update: {
+          branch_id?: string
+          ends_at?: string
+          id?: string
+          starts_at?: string
+          tenant_id?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branch_weekly_hours_tenant_id_branch_id_fkey"
+            columns: ["tenant_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["tenant_id", "id"]
           },
         ]
       }
@@ -642,6 +778,7 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { token: string }; Returns: string }
+      agenda_resources: { Args: { b: string; t: string }; Returns: Json }
       can_access: {
         Args: { a: string; b?: string; m: string; t: string }
         Returns: boolean
@@ -662,6 +799,10 @@ export type Database = {
         Returns: boolean
       }
       record_session_access: { Args: { event?: string }; Returns: undefined }
+      replace_branch_hours: {
+        Args: { b: string; hours: Json; t: string }
+        Returns: undefined
+      }
       save_professional: {
         Args: { p: string; record: Json; schedules: Json; t: string }
         Returns: string
