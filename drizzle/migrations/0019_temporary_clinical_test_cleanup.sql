@@ -1,0 +1,1 @@
+CREATE POLICY clinical_test_cleanup ON storage.objects FOR DELETE TO authenticated USING(bucket_id='clinical-documents' AND auth.uid()='43be78c6-a8a3-49b9-8bbb-30236566c659'::uuid AND name LIKE 'dddddddd-0000-4000-8000-000000000001/%');

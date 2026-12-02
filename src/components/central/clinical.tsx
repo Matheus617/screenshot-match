@@ -578,7 +578,7 @@ function TemplateEditor({ tenant, row, close }: { tenant: string; row: ClinicalD
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const update = (i: number, patch: Partial<Question>) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, ...patch } : q)));
-  const move = (i: number, d: number) => setQuestions((qs) => { const n = [...qs]; const [q] = n.splice(i, 1); n.splice(i + d, 0, q!); return n; });
+  const move = (i: number, d: number) => setQuestions((qs) => { const n = [...qs]; const [q] = n.splice(i, 1); if (q) n.splice(i + d, 0, q); return n; });
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);

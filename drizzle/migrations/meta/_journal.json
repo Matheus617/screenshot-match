@@ -120,6 +120,34 @@
       "when": 1796156951330,
       "tag": "0016_clinical_patient_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796207783988,
+      "tag": "0017_clinical_validation_and_privacy",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796207876234,
+      "tag": "0018_clinical_document_read_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796207993953,
+      "tag": "0019_temporary_clinical_test_cleanup",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796208020848,
+      "tag": "0020_retire_clinical_test_cleanup",
+      "breakpoints": true
     }
   ]
 }

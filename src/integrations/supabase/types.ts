@@ -1453,6 +1453,10 @@ export type Database = {
         Returns: boolean
       }
       clinical_any: { Args: { a: string; t: string }; Returns: boolean }
+      clinical_file_access: {
+        Args: { action: string; path: string }
+        Returns: boolean
+      }
       clinical_people: { Args: { t: string }; Returns: Json }
       create_professional: {
         Args: { record: Json; schedules: Json; t: string }

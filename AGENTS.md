@@ -44,3 +44,6 @@ use the editor.
 - Recurring series are created by one invoker-rights RPC: a dry run reports each session's conflicts without saving, and confirmation inserts all sessions atomically so recurrences never create conflicts silently.
 - Animals belong to a tutor (client) in the same tenant and to one branch; appointments may reference an animal and a trigger rejects animals not owned by the visit's tutor in that branch, so history stays consistent.
 - Finance entries are branch-scoped and accounts tenant-scoped under the finance module; every change, including deletion, is audited and history is read through a scoped RPC so audit logs stay manager-only.
+
+- Clinical records use explicit clinical permissions and branch-scoped RLS; responses are append-only snapshots with database-validated answers, and clinical audit events contain no sensitive payload to prevent manager audit access from exposing medical data.
+- Clinical files use a private size/type-restricted bucket with tenant/branch/client paths; signed reads require registered metadata and clinical permission, while owners explicitly opt in and other users use protected team grants.

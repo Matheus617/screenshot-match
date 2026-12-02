@@ -1,0 +1,1 @@
+DROP POLICY clinical_test_cleanup ON storage.objects;

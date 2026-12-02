@@ -1,0 +1,2 @@
+DROP POLICY clinical_objects_read ON storage.objects;
+CREATE POLICY clinical_objects_read ON storage.objects FOR SELECT TO authenticated USING(bucket_id='clinical-documents' AND public.clinical_file_access(storage.objects.name,'read') AND EXISTS(SELECT 1 FROM public.clinical_documents d WHERE d.storage_path=storage.objects.name));

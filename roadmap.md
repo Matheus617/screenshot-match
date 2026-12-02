@@ -4,7 +4,7 @@
 - [x] Painel inicial: cadastro/edição de empresas, módulos por empresa, contratos configuráveis, convites e administrador provisionado.
 - [x] Passo 1 solicitado: convites de funcionários, cargos, suspensão, permissões individuais por módulo/ação/unidade e auditoria de entrada/saída; fluxo verificado com contas temporárias. Proprietário real já entrou e definiu a senha, conforme confirmação do usuário.
 - [ ] Pacotes comerciais configuráveis (fora do passo 1 solicitado agora).
-- [ ] Etapa 2: clientes, profissionais, serviços, unidades, agenda e exportações reais.
+- [x] Etapa 2: clientes, profissionais, serviços, unidades, agenda e exportações reais.
   - [x] Continuação solicitada: cadastros de unidades, profissionais com horários por unidade e catálogo de serviços; criação, edição, filtros e persistência verificados com conta temporária, incluindo telas no celular.
   - [x] Continuação solicitada: agenda diária/semanal/mensal, filtros por profissional/sala/unidade, agendamento e edição, confirmação/cancelamento e estados de atendimento, duração automática, horários de funcionamento e prevenção de conflitos; fluxo verificado com conta temporária no computador e celular.
   - [x] Exportações em CSV de clientes, agenda (período exibido), unidades, profissionais e serviços, respeitando os filtros e o acesso de cada pessoa.
@@ -14,6 +14,8 @@
   - [x] Cadastro de animais e tutores (módulo contratável), histórico de atendimentos e agendamento pelo cadastro do animal.
 - [ ] Etapa 4: financeiro, prontuários, anamnese e documentos privados.
   - [x] Financeiro: indicadores por período, lançamentos (baixa, edição, exclusão, busca, filtros, histórico), contas/clientes/fornecedores e exportação CSV.
+  - [x] Prontuários com acesso clínico explícito, modelos de anamnese, respostas versionadas, relatórios de sessão e documentos/exames privados; fluxo verificado com conta temporária.
+  - [ ] Complementos clínicos: pacientes animais, correções históricas de relatórios e exportação clínica autorizada, dados complementares e configurações LGPD.
 - [ ] Etapa 5: ajuda, onboarding, identidade individual e preparação das integrações futuras.
 
 A entrega inicial prioriza a primeira etapa; os módulos seguintes não devem ser apresentados como concluídos.
