@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -31,6 +31,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { WorkspaceShell, workspaceOptions, platformOptions } from "./workspace";
+import { LogoSettings, OnboardingChecklist } from "./identity";
+import { PackagesSection, PackagePicker } from "./packages";
 import { saveTenant, sendInvitation } from "@/lib/central.functions";
 import { money, statusNames, roles } from "@/lib/central.schemas";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,6 +42,26 @@ type PlatformData = Awaited<ReturnType<typeof import("@/lib/central.functions").
 export type PlatformView = "dashboard" | "companies" | "modules" | "users" | "audit" | "settings";
 export function PlatformPage({ view }: { view: PlatformView }) {
   const { data: workspace } = useSuspenseQuery(workspaceOptions);
+  const firstTenant = workspace.memberships.find((m) => m.active && m.tenants?.status === "active");
+  const manages = !!firstTenant && ["owner", "admin"].includes(firstTenant.role);
+  if (!workspace.isAdmin && view === "settings")
+    return (
+      <WorkspaceShell workspace={workspace} section="Configurações">
+        <div className="page-heading">
+          <div>
+            <h1>Configurações</h1>
+            <p>Preferências da sua empresa.</p>
+          </div>
+        </div>
+        <div className="max-w-3xl">
+          {firstTenant && manages ? (
+            <LogoSettings tenantId={firstTenant.tenant_id} name={firstTenant.tenants?.name ?? ""} />
+          ) : (
+            <p className="text-muted-foreground">Apenas o proprietário ou administrador altera as configurações da empresa.</p>
+          )}
+        </div>
+      </WorkspaceShell>
+    );
   if (!workspace.isAdmin)
     return (
       <WorkspaceShell workspace={workspace}>
@@ -54,6 +76,7 @@ export function PlatformPage({ view }: { view: PlatformView }) {
             </p>
           </div>
         </div>
+        {firstTenant && manages && <OnboardingChecklist tenantId={firstTenant.tenant_id} />}
         {workspace.memberships.length ? (
           <div className="grid md:grid-cols-2 gap-5">
             {workspace.memberships.map((m) => (
@@ -255,6 +278,7 @@ function AdminPage({ view }: { view: PlatformView }) {
       )}
       {(view === "companies" || view === "modules") && (
         <>
+          {view === "modules" && <PackagesSection data={data} />}
           <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div className="flex gap-1 bg-muted p-1 rounded-md">
               {[
@@ -702,6 +726,7 @@ function TenantDialog({
       : data.modules.filter((m) => m.category === "core").map((m) => m.key),
   );
   const [step, setStep] = useState("company");
+  const formRef = useRef<HTMLFormElement>(null);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
@@ -757,7 +782,7 @@ function TenantDialog({
             Módulos
           </Button>
         </div>
-        <form onSubmit={submit}>
+        <form ref={formRef} onSubmit={submit}>
           <div className={step === "company" ? "" : "hidden"}>
             <div className="form-section">Identificação da empresa</div>
             <div className="grid sm:grid-cols-2 gap-4">
@@ -793,6 +818,17 @@ function TenantDialog({
             </div>
             <div className="form-section">Contrato comercial</div>
             <div className="grid sm:grid-cols-2 gap-4">
+              <PackagePicker
+                data={data}
+                apply={(p) => {
+                  setMods(p.modules);
+                  const f = formRef.current;
+                  for (const [k, v] of [["setup_amount", p.setup_amount], ["monthly_amount", p.monthly_amount]] as const) {
+                    const el = f?.elements.namedItem(k);
+                    if (el instanceof HTMLInputElement) el.value = String(v);
+                  }
+                }}
+              />
               <Field
                 label="Implementação (R$)"
                 name="setup_amount"

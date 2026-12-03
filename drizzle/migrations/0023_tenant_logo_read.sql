@@ -1,0 +1,1 @@
+CREATE POLICY tenant_logos_read ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'tenant-logos' AND public.is_tenant_member(((storage.foldername(name))[1])::uuid));

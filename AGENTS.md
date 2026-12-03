@@ -47,3 +47,6 @@ use the editor.
 
 - Clinical records use explicit clinical permissions and branch-scoped RLS; responses are append-only snapshots with database-validated answers, and clinical audit events contain no sensitive payload to prevent manager audit access from exposing medical data.
 - Clinical files use a private size/type-restricted bucket with tenant/branch/client paths; signed reads require registered metadata and clinical permission, while owners explicitly opt in and other users use protected team grants.
+- Consent terms are tenant-authored and versioned (new row per edit, previous deactivated); client consents are append-only snapshots of the accepted text, so legal history never changes.
+- Tenant logos live in a private bucket under `<tenant_id>/`, written only by tenant managers and shown via short-lived signed URLs (public buckets are blocked).
+- Commercial packages are super-admin templates that only prefill the tenant form; tenants keep their own amounts/modules so editing a package never changes existing contracts.

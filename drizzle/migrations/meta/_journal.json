@@ -148,6 +148,27 @@
       "when": 1796208020848,
       "tag": "0020_retire_clinical_test_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796299766920,
+      "tag": "0021_consent_terms_lgpd",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796299917680,
+      "tag": "0022_identity_and_packages",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796299926936,
+      "tag": "0023_tenant_logo_read",
+      "breakpoints": true
     }
   ]
 }

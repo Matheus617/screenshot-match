@@ -594,6 +594,80 @@ export type Database = {
           },
         ]
       }
+      client_consents: {
+        Row: {
+          branch_id: string | null
+          client_id: string
+          id: string
+          method: string
+          notes: string
+          recorded_at: string
+          recorded_by: string | null
+          status: string
+          tenant_id: string
+          term_body: string
+          term_id: string
+          term_key: string
+          term_title: string
+          term_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id?: string | null
+          client_id: string
+          id?: string
+          method: string
+          notes?: string
+          recorded_at?: string
+          recorded_by?: string | null
+          status: string
+          tenant_id: string
+          term_body?: string
+          term_id: string
+          term_key: string
+          term_title?: string
+          term_version?: number
+        }
+        Update: {
+          branch_id?: string | null
+          client_id?: string
+          id?: string
+          method?: string
+          notes?: string
+          recorded_at?: string
+          recorded_by?: string | null
+          status?: string
+          tenant_id?: string
+          term_body?: string
+          term_id?: string
+          term_key?: string
+          term_title?: string
+          term_version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_consents_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_consents_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_consents_tenant_id_term_id_fkey"
+            columns: ["tenant_id", "term_id"]
+            isOneToOne: false
+            referencedRelation: "consent_terms"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           archived: boolean
@@ -789,6 +863,85 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "professionals"
             referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
+      commercial_packages: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          id: string
+          modules: string[]
+          monthly_amount: number
+          name: string
+          setup_amount: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          modules?: string[]
+          monthly_amount?: number
+          name: string
+          setup_amount?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          modules?: string[]
+          monthly_amount?: number
+          name?: string
+          setup_amount?: number
+        }
+        Relationships: []
+      }
+      consent_terms: {
+        Row: {
+          active: boolean
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          tenant_id: string
+          term_key: string
+          title: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          tenant_id: string
+          term_key?: string
+          title: string
+          version?: number
+        }
+        Update: {
+          active?: boolean
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          tenant_id?: string
+          term_key?: string
+          title?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consent_terms_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1295,6 +1448,7 @@ export type Database = {
           due_day: number
           email: string
           id: string
+          logo_path: string | null
           monthly_amount: number
           name: string
           notes: string
@@ -1312,6 +1466,7 @@ export type Database = {
           due_day?: number
           email: string
           id?: string
+          logo_path?: string | null
           monthly_amount?: number
           name: string
           notes?: string
@@ -1328,6 +1483,7 @@ export type Database = {
           due_day?: number
           email?: string
           id?: string
+          logo_path?: string | null
           monthly_amount?: number
           name?: string
           notes?: string
@@ -1522,6 +1678,7 @@ export type Database = {
         Args: { allowed: boolean; t: string }
         Returns: undefined
       }
+      set_tenant_logo: { Args: { path: string; t: string }; Returns: undefined }
       team_directory: {
         Args: { t: string }
         Returns: {

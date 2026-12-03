@@ -111,7 +111,7 @@ export const getPlatform = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { data: admin } = await context.supabase.rpc("is_super_admin");
     if (!admin) throw new Error("Acesso exclusivo da administração da plataforma.");
-    const [tenants, modules, enabled, members, audit, invitations] = await Promise.all([
+    const [tenants, modules, enabled, members, audit, invitations, packages] = await Promise.all([
       context.supabase.from("tenants").select("*").order("created_at", { ascending: false }),
       context.supabase.from("modules").select("*").order("category"),
       context.supabase.from("tenant_modules").select("*"),
@@ -126,6 +126,7 @@ export const getPlatform = createServerFn({ method: "POST" })
         .select("id,tenant_id,email,role,expires_at,used_at,revoked_at,created_at")
         .order("created_at", { ascending: false })
         .limit(100),
+      context.supabase.from("commercial_packages").select("*").order("name"),
     ]);
     if (
       tenants.error ||
@@ -143,6 +144,7 @@ export const getPlatform = createServerFn({ method: "POST" })
       members: members.data ?? [],
       audit: audit.data ?? [],
       invitations: invitations.data ?? [],
+      packages: packages.data ?? [],
     };
   });
 export const saveTenant = createServerFn({ method: "POST" })
@@ -328,4 +330,24 @@ export const saveTheme = createServerFn({ method: "POST" })
       .upsert({ user_id: context.userId, theme: data.theme });
     if (error) throw new Error("Não foi possível salvar sua preferência.");
     return { ok: true };
+  });
+
+const packageSchema = z.object({
+  id: z.uuid().optional(),
+  name: z.string().trim().min(2, "Informe o nome.").max(120),
+  description: z.string().trim().max(500).default(""),
+  setup_amount: z.number().min(0),
+  monthly_amount: z.number().min(0),
+  modules: z.array(z.string().max(40)).max(50),
+  active: z.boolean(),
+});
+export const savePackage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(packageSchema)
+  .handler(async ({ data, context }) => {
+    const { id, ...record } = data;
+    const tb = context.supabase.from("commercial_packages");
+    const r = id ? await tb.update(record).eq("id", id).select("id").single() : await tb.insert(record).select("id").single();
+    if (r.error) throw new Error(r.error.code === "23505" ? "Já existe um pacote com esse nome." : "Não foi possível salvar o pacote.");
+    return r.data;
   });

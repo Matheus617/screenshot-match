@@ -25,12 +25,15 @@ import {
   Stethoscope,
   PawPrint,
   Percent,
+  FileCheck2,
+  LifeBuoy,
 } from "lucide-react";
 import { getWorkspace, getPlatform, saveTheme } from "@/lib/central.functions";
 import { recordLogout } from "@/lib/team.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Brand } from "./brand";
+import { TenantLogo } from "./identity";
 export const workspaceOptions = queryOptions({
   queryKey: ["workspace"],
   queryFn: () => getWorkspace(),
@@ -98,7 +101,10 @@ export function WorkspaceShell({
       ? [{ to: "/equipe" as const, label: "Equipe e permissões", icon: ShieldCheck }]
       : []),
     ...(workspace.clientAccess.some((a) => a.allowed)
-      ? [{ to: "/clientes" as const, label: "Clientes", icon: Users }]
+      ? [
+          { to: "/clientes" as const, label: "Clientes", icon: Users },
+          { to: "/privacidade" as const, label: "Privacidade e LGPD", icon: FileCheck2 },
+        ]
       : []),
     ...[
       { module: "branches", to: "/unidades" as const, label: "Unidades", icon: Building2 },
@@ -161,6 +167,14 @@ export function WorkspaceShell({
               <Settings />
               Configurações
             </Link>
+            <Link
+              to="/ajuda"
+              className="sidebar-link"
+              activeProps={{ className: "sidebar-link active" }}
+            >
+              <LifeBuoy />
+              Ajuda
+            </Link>
             <Button variant="ghost" className="sidebar-link w-full justify-start" onClick={logout}>
               <LogOut />
               Sair do sistema
@@ -184,9 +198,7 @@ export function WorkspaceShell({
             >
               <Menu />
             </Button>
-            <div className="hidden sm:grid place-items-center bg-muted rounded-md size-9">
-              <Building2 size={18} className="text-muted-foreground" />
-            </div>
+            <TenantLogo tenantId={workspace.isAdmin ? undefined : workspace.memberships[0]?.tenant_id} />
             <div className="min-w-0">
               <div className="font-semibold text-sm truncate">
                 {workspace.isAdmin
