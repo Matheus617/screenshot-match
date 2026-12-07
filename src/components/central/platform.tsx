@@ -1,3 +1,4 @@
+import { OwnerReportPanel } from "./owner-report";
 import { useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
@@ -77,6 +78,10 @@ export function PlatformPage({ view }: { view: PlatformView }) {
           </div>
         </div>
         {firstTenant && manages && <OnboardingChecklist tenantId={firstTenant.tenant_id} />}
+        {firstTenant &&
+          workspace.operationalAccess?.some(
+            (a) => a.tenantId === firstTenant.tenant_id && a.modules.some((m) => m.module === "reports" && m.allowed),
+          ) && <OwnerReportPanel tenant={firstTenant.tenant_id} />}
         {workspace.memberships.length ? (
           <div className="grid md:grid-cols-2 gap-5">
             {workspace.memberships.map((m) => (
